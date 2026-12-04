@@ -1,13 +1,30 @@
 # TP1: Modelagem de Banco de Dados
 
 ## 1. Especificação dos Requisitos e Modelo Conceitual
+
 ## 2. MER (Modelo Entidade-Relacionamento)
 
-Exemplo: 
-| Entidade | Atributos | Chave primária |
-| --- | --- | --- |
-| Usuário | id_usuario, cpf, nome, email | id_usuario |
+### 2.1 - Entidades
 
+| Entidade | Atributos | Chave primária | Observações |
+| --- | --- | --- | --- |
+| Usuário | id_usuario, cpf, nome, email | id_usuario | cpf e email devem ser `únicos` |
+| Evento | id_evento, titulo, descricao, data_inicio, data_fim, local, tipo, vagas_totais, numero_inscritos, vagas_disponiveis | id_evento | vagas_disponiveis é um atributo derivado: `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`. `numero_inscritos` é equivalente a quantidade de `Ingresso` do evento |
+| Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas | id_certificado | `codigo_validacao` deve ser `único` |
+| Organizador | id_usuario | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario` |
+| Ingresso | codigo, valor, data_emissao, id_usuario | codigo + id_usuario | Um ingresso por usuário para cada evento, `id_usuario` é chave estrangeira para `Usuario`. `codigo` e `id_usuario` formam uma chave composta |
+
+### 2.2 - Relacionamentos
+
+| Entidade 1 | Entidade 2 | Relacionamento | Observações |
+| --- | --- | --- | --- |
+| Usuário | Evento | N:N | Um usuário não pode se increver no mesmo evento duas vezes. Um usuário não pode se inscrever se não houver vagas disponíveis |
+| Organizador | Usuário | É um | Organizador é uma especialização de Usuário |
+| Organizador | Evento | 1:N | Um organizador pode criar vários eventos |
+| Evento | Certificado | 1:N | Um evento gera vários certificados por evento, um para cada usuário |
+| Usuário | Certificado | 1:N | Um usuário pode receber vários certificados (um por evento) |
+| Evento | Ingresso | 1:N | Um evento tem vários ingressos (um por participante), cada ingresso pertence a um evento |
+| Usuário | Ingresso | 1:N | Um usuário pode ter vários ingressos (um por evento) |
 
 ## 3. DER (Diagrama Entidade-Relacionamento)
 
