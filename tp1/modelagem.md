@@ -2,6 +2,13 @@
 
 ## 1. Especificação dos Requisitos e Modelo Conceitual
 
+### **ID:** **RF01**
+* **Título:** Cadastro de Participante
+* **Descrição:** O sistema deve permitir que o usuário crie uma conta informando nome completo, CPF, e-mail e senha para ele interagir com o sistema.
+  * └── **RN 01 - Dados do Cadastro:** O mesmo CPF e o e-mail utilizados para a criação de uma conta não devem ser usados como parte do cadastro de outra conta.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
 ## 2. MER (Modelo Entidade-Relacionamento)
 
 ### 2.1 - Entidades
