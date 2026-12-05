@@ -9,10 +9,34 @@
 * **Prioridade:** Alta
 * **Status:** Concluído
 
+### **ID:** **RF02**
+* **Título:** Cadastro de Atividades
+* **Descrição:** O sistema deve permitir criar e associar uma ou mais atividades (título, horário, local e carga horária) a um evento.
+  * └── **RN 01 - Permissão de Cadastro:** Apenas o organizador do evento tem permissão de cadastrar uma atividade.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
+### **ID:** **RF03**
+* **Título:** Inscrição em Eventos
+* **Descrição:** O sistema deve permitir que usuários possam se inscrever em eventos para garantir a sua participação.
+  * └── **RN 01 - Autenticação:** O usuário deve estar obrigatoriamente autenticado no sistema para iniciar e concluir o processo de inscrição.
+  * └── **RN 02 - Unicidade:** O sistema deve impedir que um mesmo usuário realize mais de uma inscrição para o mesmo evento.
+  * └── **RN 03 - Disponibilidade e Prazo:** A inscrição só deve ser permitida se o evento ainda possuir vagas disponíveis e estiver dentro do período estipulado para as inscrições.
+  * └── **RN 04 - Confirmação:** Após a validação e conclusão da inscrição, o sistema deve registrar a participação na base de dados, abater uma vaga do total disponível e exibir uma mensagem ou comprovante de confirmação ao usuário.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
 ### **ID:** **RF05**
 * **Título:** Cadastro de Organizador
 * **Descrição:** O sistema deve permitir que o usuário crie uma conta informando nome completo, CPF, e-mail, senha e instituição para ele cadastrar eventos no sistema.
   * └── **RN 01 - Dados do Cadastro:**  O mesmo CPF e o e-mail utilizados para a criação de uma conta não devem ser usados como parte do cadastro de outra conta.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
+### **ID:** **RF06**
+* **Título:** Cadastro de Eventos
+* **Descrição:** O sistema deve permitir que o organizador crie um Evento informando título, data de início, data de fim, local, vagas e tipo de evento para que o participante possa se inscrever.
+  * └── **RN 01 - Duplicidade de Evento:** Não pode haver o cadastramento de um evento com a mesma data, local e horário que outro que ainda está disponível.
 * **Prioridade:** Alta
 * **Status:** Concluído
 
@@ -28,6 +52,24 @@
 * *Descrição:* O sistema deve permitir que o participante acesse o catálogo que é composto por um conjunto de eventos que ele pode acessar.
 * *Prioridade:* Alta
 * *Status:* Concluído
+
+### **ID:** **RF10**
+* **Título:** Sistema de Notificações
+* **Descrição:** O sistema deve permitir o envio de notificações por parte do organizador para todos os inscritos no evento por e-mail, informando eventuais modificações nas atividades ou datas do evento.
+  * └── **RN 01 - Permissão de Acesso:** Apenas o organizador tem permissão para redigir e disparar notificações.
+  * └── **RN 02 - Público-Alvo:** O envio deve contemplar exclusivamente os usuários com inscrição confirmada no respectivo evento, utilizando o endereço de e-mail cadastrado no perfil de cada participante.
+  * └── **RN 03 - Conteúdo Obrigatório:** O organizador deve informar o assunto e o corpo da mensagem antes de confirmar o envio.
+  * └── **RN 04 - Registro de Envio:** O sistema deve registrar o histórico das notificações enviadas (data, hora, autor e conteúdo) para fins de auditoria e consulta.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
+### **ID:** **RF11**
+* **Título:** Vinculação de Palestrantes
+* **Descrição:** O sistema deve permitir que organizadores vinculem palestrantes às atividades dos eventos.
+  * └── **RN 01 - Conflito de Horário:** Um palestrante não pode ser vinculado em duas atividades ou eventos que ocorram no mesmo horário.
+  * └── **RN 02 - Vinculação:** Apenas o organizador pode vincular um palestrante.
+* **Prioridade:** Alta
+* **Status:** Pendente
 
 ### *ID:* *RF13*
 * *Título:*  Filtragem de eventos
