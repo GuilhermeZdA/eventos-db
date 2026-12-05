@@ -9,6 +9,35 @@
 * **Prioridade:** Alta
 * **Status:** Concluído
 
+### **ID:** **RF05**
+* **Título:** Cadastro de Organizador
+* **Descrição:** O sistema deve permitir que o usuário crie uma conta informando nome completo, CPF, e-mail, senha e instituição para ele cadastrar eventos no sistema.
+  * └── **RN 01 - Dados do Cadastro:**  O mesmo CPF e o e-mail utilizados para a criação de uma conta não devem ser usados como parte do cadastro de outra conta.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
+### *ID:* *RF08*
+* *Título:* Gerenciamento de Palestrantes
+* *Descrição:*  O sistema deve permitir o cadastro de palestrantes, armazenando suas informações como nome, e-mail, instituição, e área de atuação. 
+  * └── **RN 01 - Unicidade:** O sistema deve impedir que dois palestrantes se cadastrem com o mesmo e-mail ou cpf.
+* *Prioridade:* Alta
+* *Status:* Concluído
+
+### *ID:* *RF09*
+* *Título:* Acesso ao Catálogo 
+* *Descrição:* O sistema deve permitir que o participante acesse o catálogo que é composto por um conjunto de eventos que ele pode acessar.
+* *Prioridade:* Alta
+* *Status:* Concluído
+
+### *ID:* *RF13*
+* *Título:*  Filtragem de eventos
+* *Descrição:* O sistema deve permitir que os participantes filtrem os eventos disponíveis por categorias  (Sociais, Acadêmicos, Esportivos) , data, local, e modalidade (presencial ou online).
+  * └── **RN 01 - Visibilidade:** A filtragem deve considerar apenas ventos que estejam com status  “Ativo” no sistema.
+  * └── **RN 02 - Combinação de Filtros:** O sistema deve permitir a aplicação simultânea de múltiplos filtros (ex: eventos Acadêmicos + Online + em determinada data), retornando apenas os eventos que atendam a todos os critérios selecionados.
+* *Prioridade:* Alta
+* *Status:* Concluído
+
+
 ## 2. MER (Modelo Entidade-Relacionamento)
 
 ### 2.1 - Entidades
