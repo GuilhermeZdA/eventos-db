@@ -26,6 +26,15 @@
 * **Prioridade:** Alta
 * **Status:** Concluído
 
+### **ID:** **RF04**
+* **Título:** Emissão de Certificados
+* **Descrição:** O sistema deve permitir a criação e emissão de certificados únicos para cada participante de um evento, contendo ID, data de emissão, código de validação, tipo do certificado e quantidade de horas complementares fornecidas pelo evento.
+  * └── **RN 01 - Confirmação:** Um certificado somente pode ser emitido quando o participante cumprir os critérios estabelecidos para o evento ou atividade.
+  * └── **RN 02 - Formato do Certificado:** O certificado deve ser emitido utilizando o formato PDF.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
+
 ### **ID:** **RF05**
 * **Título:** Cadastro de Organizador
 * **Descrição:** O sistema deve permitir que o usuário crie uma conta informando nome completo, CPF, e-mail, senha e instituição para ele cadastrar eventos no sistema.
@@ -37,6 +46,14 @@
 * **Título:** Cadastro de Eventos
 * **Descrição:** O sistema deve permitir que o organizador crie um Evento informando título, data de início, data de fim, local, vagas e tipo de evento para que o participante possa se inscrever.
   * └── **RN 01 - Duplicidade de Evento:** Não pode haver o cadastramento de um evento com a mesma data, local e horário que outro que ainda está disponível.
+* **Prioridade:** Alta
+* **Status:** Concluído
+
+### **ID:** **RF07**
+* **Título:** Criação de Ingressos
+* **Descrição:** O sistema deve permitir a criação de ingressos para os participantes de eventos, contendo um código de identificação único, o valor e a data de emissão.
+  * └── **RN 01 - Unicidade do Código:** O código de cada ingresso deve ser único para cada participante.
+  * └── **RN 02 - Unicidade do Ingresso:** Cada participante deve possuir apenas um ingresso por evento.
 * **Prioridade:** Alta
 * **Status:** Concluído
 
@@ -69,7 +86,14 @@
   * └── **RN 01 - Conflito de Horário:** Um palestrante não pode ser vinculado em duas atividades ou eventos que ocorram no mesmo horário.
   * └── **RN 02 - Vinculação:** Apenas o organizador pode vincular um palestrante.
 * **Prioridade:** Alta
-* **Status:** Pendente
+* **Status:** Concluído
+
+### **ID:** **RF12**
+* **Título:** Consulta de Certificados
+* **Descrição:** O sistema deve permitir que os participantes consultem e obtenham seus certificados emitidos pela plataforma.
+  * └── **RN 01 - Certificado Próprio:** O participante deve ser capaz de acessar apenas os seus próprios certificados.
+* **Prioridade:** Alta
+* **Status:** Concluído
 
 ### *ID:* *RF13*
 * *Título:*  Filtragem de eventos
@@ -78,6 +102,13 @@
   * └── **RN 02 - Combinação de Filtros:** O sistema deve permitir a aplicação simultânea de múltiplos filtros (ex: eventos Acadêmicos + Online + em determinada data), retornando apenas os eventos que atendam a todos os critérios selecionados.
 * *Prioridade:* Alta
 * *Status:* Concluído
+
+### **ID:** **RF14**
+* **Título:** Contagem de Horas
+* **Descrição:** O sistema deve contabilizar automaticamente a carga horária dos eventos para cada participante.
+  * └── **RN 01 - Registro de Horas:** A carga horária de um evento somente deve ser contabilizada quando o participante possuir o certificado correspondente.
+* **Prioridade:** Alta
+* **Status:** Concluído
 
 
 ## 2. MER (Modelo Entidade-Relacionamento)
