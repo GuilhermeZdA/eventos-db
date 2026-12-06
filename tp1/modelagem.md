@@ -122,6 +122,9 @@
 | Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas | id_certificado | `codigo_validacao` deve ser `único` |
 | Organizador | id_usuario | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario` |
 | Ingresso | codigo, valor, data_emissao, id_usuario | codigo + id_usuario | Um ingresso por usuário para cada evento, `id_usuario` é chave estrangeira para `Usuario`. `codigo` e `id_usuario` formam uma chave composta |
+| Palestrante | id_palestrante, nome, cpf, email, instituicao, area_atuacao | id_palestrante | `cpf` e `email` devem ser `únicos`. Entidade independente de Usuário, pois palestrante não precisa de login |
+| Atividade (entidade fraca) | numero_atividade, titulo, data_hora_inicio, data_hora_fim, local, carga_horaria | id_evento + numero_atividade | Depende de Evento. `numero_atividade` é a chave parcial. `id_evento` é chave estrangeira para `Evento`|
+| Notificacao | id_notificacao, assunto, corpo, data_hora_envio, id_organizador, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. `id_organizador` é o autor. Serve como histórico|
 
 ### 2.2 - Relacionamentos
 
@@ -134,6 +137,10 @@
 | Usuário | Certificado | 1:N | Um usuário pode receber vários certificados (um por evento) |
 | Evento | Ingresso | 1:N | Um evento tem vários ingressos (um por participante), cada ingresso pertence a um evento |
 | Usuário | Ingresso | 1:N | Um usuário pode ter vários ingressos (um por evento) |
+| Palestrante | Atividade | N:N | Atributo do relacionamento: `data_vinculacao`. Um palestrante ministra várias atividades e uma atividade pode ter vários palestrantes. Um palestrante não pode ter duas atividades com horários sobrepostos|
+| Evento | Atividade | 1:N | Um evento tem várias atividades. A atividade só existe se vinculada a um evento |
+| Organizador | Notificacao | 1:N | Um organizador redige e envia várias notificações |
+| Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento |
 
 ## 3. DER (Diagrama Entidade-Relacionamento)
 
