@@ -302,14 +302,90 @@ erDiagram
 
 ## 4. Esquema Relacional
 
-Exemplo:
-### Aluno
-| Colunas | Tipo | Restrições | Observações |
+### Usuário
+
+| Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | ---|
-| id_usuario | INT | PK, AUTO_INCREMENT | identificador do usuário |
-| cpf | CHAR(11) | UK, NOT NULL | somente números |
-| nome | VARCHAR(50) | NOT NULL |  |
-| email | VARCHAR(50) | NOT NULL |  |
+| id_usuario | INT | PK| identificador do usuário |
+| cpf | CHAR | UK, NOT NULL | somente números |
+| nome | VARCHAR | NOT NULL |  |
+| email | VARCHAR | UK, NOT NULL |  |
+
+### Evento
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_evento | INT | PK | identificador do evento |
+| titulo | VARCHAR | NOT NULL |  |
+| descricao | TEXT |  | descrição do evento é opcional |
+| data_inicio | DATETIME | NOT NULL |  |
+| data_fim | DATETIME | NOT NULL | deve ser maior ou igual a `data_inicio` |
+| local | VARCHAR | NOT NULL |  |
+| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
+| vagas_totais | INT | NOT NULL | deve ser maior que 0 |
+
+**Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Ingresso` do evento, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
+
+### Certificado
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_certificado | INT | PK | identificador do certificado |
+| data_emissao | DATE | NOT NULL |  |
+| codigo_validacao | VARCHAR | UK, NOT NULL | usado para validar a autenticidade |
+| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
+| horas | INT | NOT NULL | carga horária certificada 
+
+### Organizador
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de Usuário |
+
+### Ingresso
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| codigo | VARCHAR | PK (composta) | forma a chave composta com `id_usuario` |
+| id_usuario | INT | PK (composta), FK -> Usuario(id_usuario) | um ingresso por usuário para cada evento |
+| valor | DECIMAL | NOT NULL | se o evento for gratuito o valor é 0 |
+| data_emissao | DATETIME | NOT NULL |  |
+
+### Palestrante
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_palestrante | INT | PK | identificador do palestrante |
+| nome | VARCHAR | NOT NULL |  |
+| cpf | CHAR | UK, NOT NULL | somente números |
+| email | VARCHAR | UK, NOT NULL |  |
+| instituicao | VARCHAR |  | caso o palestrante não seja de nenhuma instituição o valor é NULL |
+| area_atuacao | VARCHAR |  |  |
+
+Entidade **independente de Usuário**, pois palestrante não precisa de login.
+
+### Notificação
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_notificacao | INT | PK | identificador da notificação |
+| assunto | VARCHAR | NOT NULL | obrigatório |
+| corpo | TEXT | NOT NULL | obrigatório |
+| data_hora_envio | DATETIME | NOT NULL |  |
+| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | autor da notificação |
+| id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico |
+
+### Atividade - entidade fraca
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_evento | INT | PK (composta), FK -> Evento(id_evento) | entidade fraca, depende de Evento |
+| numero_atividade | INT | PK (composta) | chave parcial |
+| titulo | VARCHAR | NOT NULL |  |
+| data_hora_inicio | DATETIME | NOT NULL |  |
+| data_hora_fim | DATETIME | NOT NULL | deve ser maior que `data_hora_inicio` |
+| local | VARCHAR |  |  |
+| carga_horaria | INT | NOT NULL | em horas |
 
 ## 6. Amostra Mínima de Dados
 ## 7. Consultas em Linguagem Natural
