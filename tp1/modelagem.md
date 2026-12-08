@@ -144,6 +144,69 @@
 
 ## 3. DER (Diagrama Entidade-Relacionamento)
 
+### 3.1 Modelo conceitual
+
+```mermaid
+flowchart LR
+    ORG[ORGANIZADOR]
+    USU[USUÁRIO]
+    EVE[EVENTO]
+    ATI[ATIVIDADE]
+    PAL[PALESTRANTE]
+    ING[INGRESSO]
+    CER[CERTIFICADO]
+    NOT[NOTIFICAÇÃO]
+
+    CRI{CRIAÇÃO}
+    INS{INSCRIÇÃO}
+    ENV{ENVIA}
+    CON{CONTÉM}
+    MIN{MINISTRA}
+    REC{RECEBE}
+    UTI{UTILIZA}
+    FOR{FORNECE}
+
+    ORG -->|É UM| USU
+
+    ORG ---|1| CRI
+    CRI -->|N| EVE
+
+    USU ---|N| INS
+    INS -->|N| EVE
+
+    ORG ---|1| ENV
+    EVE ---|1| ENV
+    ENV -->|N| NOT
+
+    EVE ---|1| CON
+    CON -->|N| ATI
+
+    PAL ---|N| MIN
+    MIN -->|N| ATI
+
+    USU ---|1| REC
+    REC -->|N| CER
+
+    USU ---|N| UTI
+    UTI -->|N| ING
+
+    EVE ---|1| FOR
+    FOR -->|N| ING
+    FOR -->|N| CER
+
+    classDef laranja fill:#ff9f4a,stroke:#ff9f4a,color:#1c1c1e
+    classDef azul fill:#85b8ff,stroke:#85b8ff,color:#1c1c1e
+    classDef amarelo fill:#ffdc33,stroke:#ffdc33,color:#1c1c1e
+    classDef roxo fill:#aca2ff,stroke:#aca2ff,color:#1c1c1e
+    classDef relacao fill:#2e2f36,stroke:#2e2f36,color:#ffffff
+
+    class ORG,PAL,ING laranja
+    class USU azul
+    class EVE,CER amarelo
+    class NOT,ATI roxo
+    class CRI,INS,ENV,CON,MIN,REC,UTI,FOR relacao
+```
+
 Exemplo: 
 ```mermaid
 erDiagram
