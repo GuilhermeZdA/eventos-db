@@ -164,27 +164,32 @@
 | Entidade | Atributos | Chave primária | Observações |
 | --- | --- | --- | --- |
 | Usuário | id_usuario, cpf, nome, email, senha_hash | id_usuario | cpf e email devem ser `únicos` |
-| Evento | id_evento, titulo, descricao, data_inicio, data_fim, local, tipo, vagas_totais, numero_inscritos, vagas_disponiveis | id_evento | vagas_disponiveis é um atributo derivado: `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`. `numero_inscritos` é equivalente a quantidade de `Ingresso` do evento |
-| Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas | id_certificado | `codigo_validacao` deve ser `único` |
-| Organizador | id_usuario, instituicao, cnpj, contato | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario` |
-| Ingresso | codigo, valor, data_emissao, id_usuario | codigo + id_usuario | Um ingresso por usuário para cada evento, `id_usuario` é chave estrangeira para `Usuario`. `codigo` e `id_usuario` formam uma chave composta |
+| Organizador | id_usuario, instituicao, cnpj, contato | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario`. `cnpj` é único |
+| Local | id_local, nome, endereco, capacidade | id_local | `nome` + `enderco` são único. `capacidade` >= 1 |
+| Evento | id_evento, titulo, tipo, modalidade, link_online, data_inicio, data_fim, vagas, valor, status, id_organizador, id_local | id_evento | `tipo`: Cultural, Acadêmico ou Profissional. `modalidade`: Presencial ou Online. `status`: Rascunho, Publicado, Em andamento, Encerrado ou Cancelado. `id_local` é obrigatório se presencial e `link_online` se online. `valor` = 0 se gratuito. |
+| Atividade (entidade fraca) |numero_atividade, titulo, data_hora_inicio, data_hora_fim, vagas, id_evento | id_evento + numero_atividade | Depende de Evento. `numero_atividade` é a chave parcial. `id_evento` é chave estrangeira para `Evento`. `vagas` é opcional (NULL = atividade aberta)|
 | Palestrante | id_palestrante, nome, cpf, email, instituicao, area_atuacao | id_palestrante | `cpf` e `email` devem ser `únicos`. Entidade independente de Usuário, pois palestrante não precisa de login |
-| Atividade (entidade fraca) | numero_atividade, titulo, data_hora_inicio, data_hora_fim, local, carga_horaria | id_evento + numero_atividade | Depende de Evento. `numero_atividade` é a chave parcial. `id_evento` é chave estrangeira para `Evento`|
-| Notificacao | id_notificacao, assunto, corpo, data_hora_envio, id_organizador, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. `id_organizador` é o autor. Serve como histórico|
+| Inscrição | id_inscricao, data_inscricao, status, id_usuario, id_evento| id_inscricao |Une Usuário e Evento. `status`: Confirmada ou Cancelada. O par (`id_usuario, id_evento`) é único. |
+| Ingresso | codigo, valor, data_emissao, id_usuario | codigo  | `codigo` é único. `id_inscricao` é FK única, então um ingresso por inscrição. |
+
+| Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas, id_inscricao, id_evento, numero_atividade | id_certificado | `codigo_validacao` deve ser `único`. Atividade ou Evento. `numero_atividade` é NULL no certificado geral. |
+
+| Notificacao | iid_notificacao, assunto, corpo, data_hora_envio, id_organizador, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. `id_organizador` é o autor. Serve como histórico|
 
 ### 2.2 - Relacionamentos
 
 | Entidade 1 | Entidade 2 | Relacionamento | Observações |
 | --- | --- | --- | --- |
-| Usuário | Evento | N:N | Um usuário não pode se increver no mesmo evento duas vezes. Um usuário não pode se inscrever se não houver vagas disponíveis |
-| Organizador | Usuário | É um | Organizador é uma especialização de Usuário |
-| Organizador | Evento | 1:N | Um organizador pode criar vários eventos |
-| Evento | Certificado | 1:N | Um evento gera vários certificados por evento, um para cada usuário |
-| Usuário | Certificado | 1:N | Um usuário pode receber vários certificados (um por evento) |
-| Evento | Ingresso | 1:N | Um evento tem vários ingressos (um por participante), cada ingresso pertence a um evento |
-| Usuário | Ingresso | 1:N | Um usuário pode ter vários ingressos (um por evento) |
+| Usuário | Evento | N:N | Resolvido pela entidade Inscrição, que tem data e status. Um usuário não se inscreve duas vezes no mesmo evento. |
+| Organizador | Usuário | É um | Sobreposta e parcial: um usuário pode ser participante e organizador. Nem todo usuário é organizador. |
+| Inscrição | Atividade | N:N |	Atributo: presenca (booleano). É a base das horas e dos certificados. Opcional: o participante pode não escolher atividades. |
 | Palestrante | Atividade | N:N | Atributo do relacionamento: `data_vinculacao`. Um palestrante ministra várias atividades e uma atividade pode ter vários palestrantes. Um palestrante não pode ter duas atividades com horários sobrepostos|
+| Organizador | Evento | 1:N | Um organizador pode criar vários eventos |
+| Local | Evento | 1:N | 	Opcional no lado do evento (eventos online não têm local). |
 | Evento | Atividade | 1:N | Um evento tem várias atividades. A atividade só existe se vinculada a um evento |
+| Inscrição | Ingresso | 1:1 | 	Um ingresso por inscrição confirmada. |
+| Inscrição | Certificado | 1:N | Vários por inscrição: um geral e um por atividade concluída. |
+| Atividade | Certificado | 1:N | Só no certificado do tipo Atividade. |
 | Organizador | Notificacao | 1:N | Um organizador redige e envia várias notificações |
 | Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento |
 
