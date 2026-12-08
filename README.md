@@ -30,3 +30,56 @@
 de eventos?]"*
 
 ---
+
+## Contexto e Descrição do Trabalho
+
+Organizadores de eventos culturais, acadêmicos e profissionais costumam usar ferramentas diferentes para cada etapa: uma para inscrições, outra para divulgar informações, planilhas para controlar participantes e processos manuais para emitir certificados.
+Isso torna a gestão trabalhosa e aumenta o risco de falhas de comunicação.
+
+Este trabalho propõe o projeto de um banco de dados relacional que **centraliza essas informações em um único lugar**. 
+O modelo atende a três perfis de usuário:
+
+- **Participante:** toda conta criada nasce com esse perfil. Ele consulta o catálogo de eventos, se inscreve em eventos e atividades, recebe notificações e consulta seus certificados e horas acumuladas.
+- **Organizador:** é um perfil adicional de uma conta já existente (um mesmo usuário pode ser participante e organizador). Ele cria e publica eventos, cadastra atividades e locais, vincula palestrantes, registra presenças e envia notificações aos inscritos.
+- **Palestrante:** é apenas um registro de dados, sem conta de acesso, e pode ser vinculado a atividades de eventos de diferentes organizadores.
+
+O banco de dados projetado responde à questão de pesquisa da seguinte forma:
+
+### Resumo do Modelo
+
+| Requisito do trabalho | Atendimento no projeto |
+| :--- | :--- |
+| Mínimo de 8 entidades | 10 entidades: Usuário, Organizador, Local, Evento, Atividade, Palestrante, Inscrição, Ingresso, Certificado e Notificação |
+| Mínimo de 2 relacionamentos N:N | 3 relacionamentos: Inscrição ↔ Atividade, Palestrante ↔ Atividade e Usuário ↔ Notificação |
+| Entidade fraca ou hierarquia | Os dois: `Atividade` é entidade fraca de `Evento`, e `Organizador` é especialização de `Usuário` |
+| Normalização até a 3FN | Documentada em `tp1/modelagem.md` |
+
+### Objetivos
+
+- **Objetivo Geral:** Projetar e documentar um banco de dados relacional normalizado capaz de armazenar, organizar e consultar as informações necessárias para responder à questão de pesquisa proposta.
+- **Objetivos Específicos:**
+  - Levantar os requisitos de informação e as regras de negócio do domínio escolhido;
+  - Elaborar o Modelo Entidade-Relacionamento (MER) e representá-lo graficamente por meio de um Diagrama Entidade-Relacionamento (DER);
+  - Mapear o modelo conceitual para o Esquema Relacional, definindo chaves primárias (PK), chaves estrangeiras (FK) e restrições de integridade;
+  - Aplicar o processo de normalização com justificativa formal das Dependências Funcionais (DFs);
+  - Validar o modelo por meio de uma amostra de dados e consultas em linguagem natural.
+
+---
+
+## Artefatos e Documentação
+
+A documentação técnica completa, contendo especificação de requisitos, MER, DER, Esquema Relacional, Normalização, amostra de dados e consultas, está disponível no arquivo abaixo:
+
+- 📄 **[Acessar Modelagem do Banco de Dados (TP1)](tp1/modelagem.md)**
+
+## Estrutura do Repositório
+
+### Conteúdo de `tp1/modelagem.md`
+
+1. Especificação dos Requisitos e Modelo Conceitual
+2. MER
+3. DER 
+4. Esquema Relacional
+5. Normalização
+6. Amostra Mínima de Dados
+7. Consultas em Linguagem Natural
