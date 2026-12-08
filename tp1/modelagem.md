@@ -394,6 +394,34 @@ erDiagram
 | nome | VARCHAR | NOT NULL |  |
 | email | VARCHAR | UK, NOT NULL |  |
 
+### Local
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | ---|
+| id_local | INT | PK | identificador do local |
+| nome | VARCHAR | NOT NULL | nome do local |
+| endereco | VARCHAR |  | opcional, já que eventos online não tem local |
+| capacidade | INT | >= 1 |  |
+
+### Palestrante
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_palestrante | INT | PK | identificador do palestrante |
+| nome | VARCHAR | NOT NULL |  |
+| cpf | CHAR | UK, NOT NULL | somente números |
+| email | VARCHAR | UK, NOT NULL |  |
+| instituicao | VARCHAR |  | caso o palestrante não seja de nenhuma instituição o valor é NULL |
+| area_atuacao | VARCHAR |  |  |
+
+Entidade **independente de Usuário**, pois palestrante não precisa de login.
+
+### Organizador
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
+
 ### Evento
 
 | Coluna | Tipo | Restrições | Observações |
@@ -409,65 +437,6 @@ erDiagram
 | id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N**; pode ser NULL em eventos online |
 
 **Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Inscrição` do evento com status `confirmada`, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
-
-### Local
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | ---|
-| id_local | INT | PK | identificador do local |
-| nome | VARCHAR | NOT NULL | nome do local |
-| endereco | VARCHAR |  | opcional, já que eventos online não tem local |
-| capacidade | INT | >= 1 |  |
-
-### Certificado
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_certificado | INT | PK | identificador do certificado |
-| data_emissao | DATE | NOT NULL |  |
-| codigo_validacao | VARCHAR | UK, NOT NULL | usado para validar a autenticidade |
-| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
-| horas | INT | NOT NULL | carga horária certificada |
-| id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
-| id_evento | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
-| numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
-
-### Organizador
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
-
-### Inscrição
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_inscricao | INT | PK | identificador da inscrição |
-| id_usuario | INT | FK -> Usuario(id_usuario), NOT NULL | chave estrangeira apontando para a chave primária de `Usuário`, relação **1:N** (resulta do relacionamento **N:M** de `Usuário` e `Evento`) |
-| id_evento | INT | FK -> Evento(id_evento), NOT NULL | chave estrangeira apontando para a chave primária de `Evento`, relação **1:N** (resulta do relacionamento **N:M** de `Usuário` e `Evento`) |
-| data_inscricao | DATE | NOT NULL | |
-| status | VARCHAR | NOT NULL | confirmada ou cancelada |
-
-### Ingresso
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_inscricao | INT | PK, FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relação **1:1** |
-| valor | DECIMAL | NOT NULL | se o evento for gratuito o valor é 0 |
-| data_emissao | DATETIME | NOT NULL |  |
-
-### Palestrante
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_palestrante | INT | PK | identificador do palestrante |
-| nome | VARCHAR | NOT NULL |  |
-| cpf | CHAR | UK, NOT NULL | somente números |
-| email | VARCHAR | UK, NOT NULL |  |
-| instituicao | VARCHAR |  | caso o palestrante não seja de nenhuma instituição o valor é NULL |
-| area_atuacao | VARCHAR |  |  |
-
-Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 ### Notificação
 
@@ -492,6 +461,16 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N** |
 | carga_horaria | INT | NOT NULL | em horas |
 
+### Inscrição
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_inscricao | INT | PK | identificador da inscrição |
+| id_usuario | INT | FK -> Usuario(id_usuario), NOT NULL | chave estrangeira apontando para a chave primária de `Usuário`, relação **1:N** (resulta do relacionamento **N:M** de `Usuário` e `Evento`) |
+| id_evento | INT | FK -> Evento(id_evento), NOT NULL | chave estrangeira apontando para a chave primária de `Evento`, relação **1:N** (resulta do relacionamento **N:M** de `Usuário` e `Evento`) |
+| data_inscricao | DATE | NOT NULL | |
+| status | VARCHAR | NOT NULL | confirmada ou cancelada |
+
 ### Atividade_Palestrante
 
 | Coluna | Tipo | Restrições | Observações |
@@ -506,6 +485,27 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | --- | --- | --- | --- |
 | id_usuario | INT | PK (composta), FK -> USUARIO(id_usuario) | Parte da chave composta (Relacionamento **N:M** de `Usuario` e `Notificação`) |
 | id_notificacao | INT | PK (composta), FK -> NOTIFICACAO(id_notificacao) | Parte da chave composta (Relacionamento **N:M** de `Usuario` e `Notificação`) |
+
+### Ingresso
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_inscricao | INT | PK, FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relação **1:1** |
+| valor | DECIMAL | NOT NULL | se o evento for gratuito o valor é 0 |
+| data_emissao | DATETIME | NOT NULL |  |
+
+### Certificado
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_certificado | INT | PK | identificador do certificado |
+| data_emissao | DATE | NOT NULL |  |
+| codigo_validacao | VARCHAR | UK, NOT NULL | usado para validar a autenticidade |
+| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
+| horas | INT | NOT NULL | carga horária certificada |
+| id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
+| id_evento | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
+| numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
 
 ## 6. Amostra Mínima de Dados
 ## 7. Consultas em Linguagem Natural
