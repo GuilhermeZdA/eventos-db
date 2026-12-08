@@ -171,9 +171,7 @@
 | Palestrante | id_palestrante, nome, cpf, email, instituicao, area_atuacao | id_palestrante | `cpf` e `email` devem ser `únicos`. Entidade independente de Usuário, pois palestrante não precisa de login |
 | Inscrição | id_inscricao, data_inscricao, status, id_usuario, id_evento| id_inscricao |Une Usuário e Evento. `status`: Confirmada ou Cancelada. O par (`id_usuario, id_evento`) é único. |
 | Ingresso | codigo, valor, data_emissao, id_usuario | codigo  | `codigo` é único. `id_inscricao` é FK única, então um ingresso por inscrição. |
-
 | Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas, id_inscricao, id_evento, numero_atividade | id_certificado | `codigo_validacao` deve ser `único`. Atividade ou Evento. `numero_atividade` é NULL no certificado geral. |
-
 | Notificacao | iid_notificacao, assunto, corpo, data_hora_envio, id_organizador, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. `id_organizador` é o autor. Serve como histórico|
 
 ### 2.2 - Relacionamentos
