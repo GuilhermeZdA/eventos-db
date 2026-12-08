@@ -443,11 +443,12 @@ erDiagram
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
+| id_usuario | INT | PK (composta), FK -> Usuario(id_usuario) | parte da chave composta (relacionamento **N:M** de `Usuário` e `Evento`) |
+| id_evento | INT | PK (composta), FK -> Evento(id_evento) | parte da chave composta (relacionamento **N:M** de `Usuário` e `Evento`) |
+| id_evento | INT | PK (composta) FK -> Evento(id_evento) |  |
 | id_inscricao | INT | PK | identificador da inscrição |
 | data_inscricao | DATE | NOT NULL | |
 | status | VARCHAR | NOT NULL | confirmada ou cancelada |
-| id_usuario | INT | FK -> Usuario(id_usuario) | chave estrangeira apontando para a chave primária de `Usuário`, relação **1:N** |
-| id_evento | INT | FK -> Evento(id_evento) | chave estrangeira apontando para a chave primária de `Evento`, relação **1:N** |
 
 ### Ingresso
 
@@ -480,8 +481,8 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | assunto | VARCHAR | NOT NULL | obrigatório |
 | corpo | TEXT | NOT NULL | obrigatório |
 | data_hora_envio | DATETIME | NOT NULL |  |
-| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | autor da notificação |
-| id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico |
+| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | autor da notificação, chave estrangeira para a chave primária de `Organizador`, relação **1:N** |
+| id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico, chave estrangeira para a chave primária de `Organizador`, relação **1:N** |
 
 ### Atividade - entidade fraca
 
@@ -494,6 +495,20 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | data_hora_fim | DATETIME | NOT NULL | deve ser maior que `data_hora_inicio` |
 | local | VARCHAR |  |  |
 | carga_horaria | INT | NOT NULL | em horas |
+
+### Atividade_Palestrante
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_atividade | INT | PK (composta), FK -> Atividade(id_atividade) | Parte da chave composta (Relacionamento **N:M** de `Atividade` e `Palestrante`) |
+| id_palestrante | INT | PK (composta), FK -> Palestrante(id_palestrante) | Parte da chave composta (Relacionamento **N:M** de `Atividade` e `Palestrante`) |
+
+### Usuario_Notificacao
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_usuario | INT | PK (composta), FK -> USUARIO(id_usuario) | Parte da chave composta (Relacionamento **N:M** de `Usuario` e `Notificação`) |
+| id_notificacao | INT | PK (composta), FK -> NOTIFICACAO(id_notificacao) | Parte da chave composta (Relacionamento **N:M** de `Usuario` e `Notificação`) |
 
 ## 6. Amostra Mínima de Dados
 ## 7. Consultas em Linguagem Natural
