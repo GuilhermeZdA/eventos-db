@@ -144,6 +144,88 @@
 
 ## 3. DER (Diagrama Entidade-Relacionamento)
 
+```mermaid
+erDiagram
+    USUARIO {
+        int id_usuario PK
+        string CPF UK
+        string Nome
+        string Email
+    }
+
+    ORGANIZADOR {
+        int id_usuario PK, FK
+    }
+
+    EVENTO {
+        int id_evento PK
+        string titulo
+        string descricao
+        date data_inscricao
+        date data_fim
+        string local
+        string tipo
+        int vagas_totais
+        int vagas_disponiveis
+        int numeros_inscritos
+    }
+
+    CERTIFICADO {
+        int id_certificado PK
+        date data_emissao
+        string codigo_validado
+        string tipo
+        int horas
+    }
+
+    INGRESSO {
+        string codigo PK
+        decimal valor
+        date data_emissao
+        int id_usuario FK
+    }
+
+    ATIVIDADE {
+        int numero_atividade PK
+        string titulo
+        string local
+        int carga_horaria
+        datetime data_hora_inicio
+        datetime data_hora_fim
+    }
+
+    PALESTRANTE {
+        int id_palestrante PK
+        string nome
+        string email
+        string CPF UK
+        string area_atuacao
+        int id_envio FK
+    }
+
+    NOTIFICACAO {
+        int id_notificacao PK
+        string Assunto
+        string Corpo
+        datetime data_hora_envio
+        int id_organizador FK
+        int id_envio
+    }
+
+    USUARIO ||--o| ORGANIZADOR : "É um"
+    USUARIO }o--o{ EVENTO : "Inscreve-se"
+    USUARIO ||--o{ CERTIFICADO : "Recebe"
+    USUARIO ||--o{ INGRESSO : "Tem"
+    ORGANIZADOR ||--o{ EVENTO : "Cria"
+    ORGANIZADOR ||--o{ NOTIFICACAO : "Envia"
+    EVENTO ||--o{ CERTIFICADO : "Gera"
+    EVENTO ||--o{ INGRESSO : "Possui"
+    EVENTO ||--o{ ATIVIDADE : "Contém"
+    EVENTO ||--o{ NOTIFICACAO : "Refere-se"
+    ATIVIDADE }o--o{ PALESTRANTE : "Administra"
+    NOTIFICACAO }o--o{ USUARIO : "Notifica"
+```
+
 ### 3.1 Modelo conceitual
 
 ```mermaid
