@@ -403,13 +403,12 @@ erDiagram
 | descricao | TEXT |  | descrição do evento é opcional |
 | data_inicio | DATETIME | NOT NULL |  |
 | data_fim | DATETIME | NOT NULL | deve ser maior ou igual a `data_inicio` |
-| local | VARCHAR | NOT NULL |  |
 | tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
 | vagas_totais | INT | NOT NULL | deve ser maior que 0 |
-| id_organizador | INT | FK -> Organizador(id_usuario) | chave estrangeira que é chave primária de `Organizador`, relação **1:N** |
-| id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N** |
+| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | chave estrangeira que é chave primária de `Organizador`, relação **1:N** |
+| id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N**; pode ser NULL em eventos online |
 
-**Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Ingresso` do evento, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
+**Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Inscrição` do evento com status `confirmada`, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
 
 ### Local
 
@@ -429,24 +428,23 @@ erDiagram
 | codigo_validacao | VARCHAR | UK, NOT NULL | usado para validar a autenticidade |
 | tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
 | horas | INT | NOT NULL | carga horária certificada |
-| id_inscricao | INT | FK -> Inscrição(id_inscricao) | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
-| id_evento_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade) | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N**  |
-| numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade) | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N**   |
+| id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
+| id_evento | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
+| numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
 
 ### Organizador
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_organizador | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
+| id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
 
 ### Inscrição
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_usuario | INT | PK (composta), FK -> Usuario(id_usuario) | parte da chave composta (relacionamento **N:M** de `Usuário` e `Evento`) |
-| id_evento | INT | PK (composta), FK -> Evento(id_evento) | parte da chave composta (relacionamento **N:M** de `Usuário` e `Evento`) |
-| id_evento | INT | PK (composta) FK -> Evento(id_evento) |  |
 | id_inscricao | INT | PK | identificador da inscrição |
+| id_usuario | INT | FK -> Usuario(id_usuario), NOT NULL | chave estrangeira apontando para a chave primária de `Usuário`, relação **1:N** (resulta do relacionamento **N:M** de `Usuário` e `Evento`) |
+| id_evento | INT | FK -> Evento(id_evento), NOT NULL | chave estrangeira apontando para a chave primária de `Evento`, relação **1:N** (resulta do relacionamento **N:M** de `Usuário` e `Evento`) |
 | data_inscricao | DATE | NOT NULL | |
 | status | VARCHAR | NOT NULL | confirmada ou cancelada |
 
@@ -454,9 +452,7 @@ erDiagram
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| codigo | VARCHAR | PK (composta) | forma a chave composta com `id_usuario` |
-| id_usuario | INT | PK (composta), FK -> Usuario(id_usuario) | um ingresso por usuário para cada evento |
-| id_inscricao | INT | FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relaçao **1:1** | 
+| id_inscricao | INT | PK, FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relação **1:1** |
 | valor | DECIMAL | NOT NULL | se o evento for gratuito o valor é 0 |
 | data_emissao | DATETIME | NOT NULL |  |
 
@@ -482,7 +478,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | corpo | TEXT | NOT NULL | obrigatório |
 | data_hora_envio | DATETIME | NOT NULL |  |
 | id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | autor da notificação, chave estrangeira para a chave primária de `Organizador`, relação **1:N** |
-| id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico, chave estrangeira para a chave primária de `Organizador`, relação **1:N** |
+| id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico, chave estrangeira para a chave primária de `Evento`, relação **1:N** |
 
 ### Atividade - entidade fraca
 
@@ -493,15 +489,16 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | titulo | VARCHAR | NOT NULL |  |
 | data_hora_inicio | DATETIME | NOT NULL |  |
 | data_hora_fim | DATETIME | NOT NULL | deve ser maior que `data_hora_inicio` |
-| local | VARCHAR |  |  |
+| id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N** |
 | carga_horaria | INT | NOT NULL | em horas |
 
 ### Atividade_Palestrante
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_atividade | INT | PK (composta), FK -> Atividade(id_atividade) | Parte da chave composta (Relacionamento **N:M** de `Atividade` e `Palestrante`) |
-| id_palestrante | INT | PK (composta), FK -> Palestrante(id_palestrante) | Parte da chave composta (Relacionamento **N:M** de `Atividade` e `Palestrante`) |
+| id_evento | INT | PK (composta), FK composta -> Atividade(id_evento, numero_atividade) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`); identifica a atividade junto com `numero_atividade` |
+| numero_atividade | INT | PK (composta), FK composta -> Atividade(id_evento, numero_atividade) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`); chave parcial da entidade fraca `Atividade` |
+| id_palestrante | INT | PK (composta), FK -> Palestrante(id_palestrante) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`) |
 
 ### Usuario_Notificacao
 
