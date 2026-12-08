@@ -151,6 +151,7 @@
     * └── **RN 02:** O público-alvo são os inscritos com inscrição confirmada.
     * └── **RN 03:** Assunto e corpo são obrigatórios.
     * └── **RN 04:** Registra histórico (data/hora, autor, evento, conteúdo).
+    * └── **RN 05:** Ao disparar uma notificação, o sistema registra cada inscrito confirmado como destinatário, guardado se ela foi lida e quando.A
 
 ### **ID:** **RF19**
 * **Título:** Lista de Inscritos
@@ -190,6 +191,7 @@
 | Atividade | Certificado | 1:N | Só no certificado do tipo Atividade. |
 | Organizador | Notificacao | 1:N | Um organizador redige e envia várias notificações |
 | Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento |
+| Usuário | Notificacao | N:N | Atributos: lida `(booleano)` e `data_leitura`. Registra quem recebeu cada notificação no momento do envio. Os destinatários são os usuários com inscrição confirmada no evento naquele instante. |
 
 ### 2.3 MER simplificado (Modelo conceitual)
 
@@ -206,6 +208,7 @@ flowchart LR
     CER[CERTIFICADO]
     NOT[NOTIFICAÇÃO]
 
+    RCB{RECEBE NOTIF.}
     CRI{CRIA}
     SED{SEDIA}
     CON{CONTÉM}
@@ -253,6 +256,9 @@ flowchart LR
     ORG ---|1| ENV
     EVE ---|1| ENV
     ENV -->|N| NOT
+
+    USU ---|N| RCB
+    RCB -->|N| NOT
 
     classDef laranja fill:#ff9f4a,stroke:#ff9f4a,color:#1c1c1e
     classDef azul fill:#85b8ff,stroke:#85b8ff,color:#1c1c1e
@@ -374,6 +380,7 @@ erDiagram
     ATIVIDADE |o--o{ CERTIFICADO : "certifica"
     ORGANIZADOR ||--o{ NOTIFICACAO : "envia"
     EVENTO ||--o{ NOTIFICACAO : "refere-se a"
+    USUARIO }o--o{ NOTIFICACAO : "recebe"
 ```
 
 ## 4. Esquema Relacional
