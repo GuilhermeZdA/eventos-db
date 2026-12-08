@@ -389,7 +389,7 @@ erDiagram
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | ---|
-| id_usuario | INT | PK| identificador do usuário |
+| id_usuario | INT | PK | identificador do usuário |
 | cpf | CHAR | UK, NOT NULL | somente números |
 | nome | VARCHAR | NOT NULL |  |
 | email | VARCHAR | UK, NOT NULL |  |
@@ -406,8 +406,19 @@ erDiagram
 | local | VARCHAR | NOT NULL |  |
 | tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
 | vagas_totais | INT | NOT NULL | deve ser maior que 0 |
+| id_organizador | INT | FK -> Organizador(id_usuario) | chave estrangeira que é chave primária de `Organizador`, relação **1:N** |
+| id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N** |
 
 **Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Ingresso` do evento, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
+
+### Local
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | ---|
+| id_local | INT | PK | identificador do local |
+| nome | VARCHAR | NOT NULL | nome do local |
+| endereco | VARCHAR |  | opcional, já que eventos online não tem local |
+| capacidade | INT | >= 1 |  |
 
 ### Certificado
 
@@ -417,13 +428,26 @@ erDiagram
 | data_emissao | DATE | NOT NULL |  |
 | codigo_validacao | VARCHAR | UK, NOT NULL | usado para validar a autenticidade |
 | tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
-| horas | INT | NOT NULL | carga horária certificada 
+| horas | INT | NOT NULL | carga horária certificada |
+| id_inscricao | INT | FK -> Inscrição(id_inscricao) | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
+| id_evento_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade) | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N**  |
+| numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade) | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N**   |
 
 ### Organizador
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de Usuário |
+| id_organizador | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
+
+### Inscrição
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_inscricao | INT | PK | identificador da inscrição |
+| data_inscricao | DATE | NOT NULL | |
+| status | VARCHAR | NOT NULL | confirmada ou cancelada |
+| id_usuario | INT | FK -> Usuario(id_usuario) | chave estrangeira apontando para a chave primária de `Usuário`, relação **1:N** |
+| id_evento | INT | FK -> Evento(id_evento) | chave estrangeira apontando para a chave primária de `Evento`, relação **1:N** |
 
 ### Ingresso
 
@@ -431,6 +455,7 @@ erDiagram
 | --- | --- | --- | --- |
 | codigo | VARCHAR | PK (composta) | forma a chave composta com `id_usuario` |
 | id_usuario | INT | PK (composta), FK -> Usuario(id_usuario) | um ingresso por usuário para cada evento |
+| id_inscricao | INT | FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relaçao **1:1** | 
 | valor | DECIMAL | NOT NULL | se o evento for gratuito o valor é 0 |
 | data_emissao | DATETIME | NOT NULL |  |
 
@@ -462,7 +487,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_evento | INT | PK (composta), FK -> Evento(id_evento) | entidade fraca, depende de Evento |
+| id_evento | INT | PK (composta), FK -> Evento(id_evento) | entidade fraca, depende de Evento, relação **1:N** (1 evento pode ter várias atividades) |
 | numero_atividade | INT | PK (composta) | chave parcial |
 | titulo | VARCHAR | NOT NULL |  |
 | data_hora_inicio | DATETIME | NOT NULL |  |
