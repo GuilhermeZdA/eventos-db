@@ -497,3 +497,11 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 ## 6. Amostra Mínima de Dados
 ## 7. Consultas em Linguagem Natural
+
+| ID | Pergunta | Tabelas envolvidas |
+| --- | --- | --- |
+| Q1 | Quais participantes estão inscritos em um determinado evento? | `usuario`, `inscricao`, `evento` |
+| Q2 | Quais atividades cada palestrante ministra, e em qual evento e horário elas ocorrem? | `palestrante`, `atividade`, `evento` |
+| Q3 | Quantas horas de atividades um usuário acumulou com presença registrada, separadas por tipo de evento? | `usuario`, `inscricao`, `atividade`, `evento` |
+| Q4 | Quais certificados um determinado usuário recebeu, com o tipo, as horas e o evento correspondente? | `certificado`, `inscricao`, `evento`, `atividade` |
+| Q5 | Quais notificações foram enviadas sobre um determinado evento, por qual organizador, e quantos destinatários já as leram? | `notificacao`, `organizador`, `usuario`, `evento` |
