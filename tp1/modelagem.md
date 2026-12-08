@@ -191,139 +191,68 @@
 | Organizador | Notificacao | 1:N | Um organizador redige e envia várias notificações |
 | Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento |
 
-## 3. DER (Diagrama Entidade-Relacionamento)
-
-```mermaid
-erDiagram
-    USUARIO {
-        int id_usuario PK
-        string CPF UK
-        string Nome
-        string Email
-    }
-
-    ORGANIZADOR {
-        int id_usuario PK, FK
-    }
-
-    EVENTO {
-        int id_evento PK
-        string titulo
-        string descricao
-        date data_inscricao
-        date data_fim
-        string local
-        string tipo
-        int vagas_totais
-        int vagas_disponiveis
-        int numeros_inscritos
-    }
-
-    CERTIFICADO {
-        int id_certificado PK
-        date data_emissao
-        string codigo_validado
-        string tipo
-        int horas
-    }
-
-    INGRESSO {
-        string codigo PK
-        decimal valor
-        date data_emissao
-        int id_usuario FK
-    }
-
-    ATIVIDADE {
-        int numero_atividade PK
-        string titulo
-        string local
-        int carga_horaria
-        datetime data_hora_inicio
-        datetime data_hora_fim
-    }
-
-    PALESTRANTE {
-        int id_palestrante PK
-        string nome
-        string email
-        string CPF UK
-        string area_atuacao
-        int id_envio FK
-    }
-
-    NOTIFICACAO {
-        int id_notificacao PK
-        string Assunto
-        string Corpo
-        datetime data_hora_envio
-        int id_organizador FK
-        int id_envio
-    }
-
-    USUARIO ||--o| ORGANIZADOR : "É um"
-    USUARIO }o--o{ EVENTO : "Inscreve-se"
-    USUARIO ||--o{ CERTIFICADO : "Recebe"
-    USUARIO ||--o{ INGRESSO : "Tem"
-    ORGANIZADOR ||--o{ EVENTO : "Cria"
-    ORGANIZADOR ||--o{ NOTIFICACAO : "Envia"
-    EVENTO ||--o{ CERTIFICADO : "Gera"
-    EVENTO ||--o{ INGRESSO : "Possui"
-    EVENTO ||--o{ ATIVIDADE : "Contém"
-    EVENTO ||--o{ NOTIFICACAO : "Refere-se"
-    ATIVIDADE }o--o{ PALESTRANTE : "Administra"
-    NOTIFICACAO }o--o{ USUARIO : "Notifica"
-```
-
-### 3.1 Modelo conceitual
+### 2.3 MER simplificado (Modelo conceitual)
 
 ```mermaid
 flowchart LR
     ORG[ORGANIZADOR]
     USU[USUÁRIO]
+    LOC[LOCAL]
     EVE[EVENTO]
     ATI[ATIVIDADE]
     PAL[PALESTRANTE]
+    INS[INSCRIÇÃO]
     ING[INGRESSO]
     CER[CERTIFICADO]
     NOT[NOTIFICAÇÃO]
 
-    CRI{CRIAÇÃO}
-    INS{INSCRIÇÃO}
-    ENV{ENVIA}
+    CRI{CRIA}
+    SED{SEDIA}
     CON{CONTÉM}
-    MIN{MINISTRA}
+    REA{REALIZA}
     REC{RECEBE}
-    UTI{UTILIZA}
-    FOR{FORNECE}
+    PAR{PARTICIPA}
+    MIN{MINISTRA}
+    GER{GERA}
+    DAR{DÁ DIREITO}
+    CTF{CERTIFICA}
+    ENV{ENVIA}
 
     ORG -->|É UM| USU
 
     ORG ---|1| CRI
     CRI -->|N| EVE
 
-    USU ---|N| INS
-    INS -->|N| EVE
-
-    ORG ---|1| ENV
-    EVE ---|1| ENV
-    ENV -->|N| NOT
+    LOC ---|1| SED
+    SED -->|N| EVE
 
     EVE ---|1| CON
     CON -->|N| ATI
 
+    USU ---|1| REA
+    REA -->|N| INS
+
+    EVE ---|1| REC
+    REC -->|N| INS
+
+    INS ---|N| PAR
+    PAR -->|N| ATI
+
     PAL ---|N| MIN
     MIN -->|N| ATI
 
-    USU ---|1| REC
-    REC -->|N| CER
+    INS ---|1| GER
+    GER -->|1| ING
 
-    USU ---|N| UTI
-    UTI -->|N| ING
+    INS ---|1| DAR
+    DAR -->|N| CER
 
-    EVE ---|1| FOR
-    FOR -->|N| ING
-    FOR -->|N| CER
+    ATI ---|1| CTF
+    CTF -->|N| CER
+
+    ORG ---|1| ENV
+    EVE ---|1| ENV
+    ENV -->|N| NOT
 
     classDef laranja fill:#ff9f4a,stroke:#ff9f4a,color:#1c1c1e
     classDef azul fill:#85b8ff,stroke:#85b8ff,color:#1c1c1e
@@ -331,22 +260,120 @@ flowchart LR
     classDef roxo fill:#aca2ff,stroke:#aca2ff,color:#1c1c1e
     classDef relacao fill:#2e2f36,stroke:#2e2f36,color:#ffffff
 
-    class ORG,PAL,ING laranja
+    class ORG,PAL,ING,LOC laranja
     class USU azul
-    class EVE,CER amarelo
+    class EVE,CER,INS amarelo
     class NOT,ATI roxo
-    class CRI,INS,ENV,CON,MIN,REC,UTI,FOR relacao
+    class CRI,SED,CON,REA,REC,PAR,MIN,GER,DAR,CTF,ENV relacao
 ```
 
-Exemplo: 
+## 3. DER (Diagrama Entidade-Relacionamento)
+
 ```mermaid
 erDiagram
     USUARIO {
-        int id_usuario Pk
+        int id_usuario PK
         string cpf UK
         string nome
-        string email
+        string email UK
+        string senha_hash
     }
+
+    ORGANIZADOR {
+        int id_usuario PK, FK
+        string instituicao
+        string cnpj UK
+        string contato
+    }
+
+    LOCAL {
+        int id_local PK
+        string nome
+        string endereco
+        int capacidade
+    }
+
+    EVENTO {
+        int id_evento PK
+        string titulo
+        string tipo
+        string modalidade
+        string link_online
+        datetime data_inicio
+        datetime data_fim
+        int vagas
+        decimal valor
+        string status
+        int id_organizador FK
+        int id_local FK
+    }
+
+    ATIVIDADE {
+        int id_evento PK, FK
+        int numero_atividade PK
+        string titulo
+        datetime data_hora_inicio
+        datetime data_hora_fim
+        int vagas
+    }
+
+    PALESTRANTE {
+        int id_palestrante PK
+        string nome
+        string cpf UK
+        string email UK
+        string instituicao
+        string area_atuacao
+    }
+
+    INSCRICAO {
+        int id_inscricao PK
+        date data_inscricao
+        string status
+        int id_usuario FK
+        int id_evento FK
+    }
+
+    INGRESSO {
+        string codigo PK
+        decimal valor
+        date data_emissao
+        int id_inscricao FK, UK
+    }
+
+    CERTIFICADO {
+        int id_certificado PK
+        date data_emissao
+        string codigo_validacao UK
+        string tipo
+        decimal horas
+        int id_inscricao FK
+        int id_evento FK
+        int numero_atividade FK
+    }
+
+    NOTIFICACAO {
+        int id_notificacao PK
+        string assunto
+        string corpo
+        datetime data_hora_envio
+        int id_organizador FK
+        int id_evento FK
+    }
+
+    USUARIO ||--o| ORGANIZADOR : "é um"
+    ORGANIZADOR ||--o{ EVENTO : "cria"
+    LOCAL |o--o{ EVENTO : "sedia"
+    EVENTO ||--o{ ATIVIDADE : "contém"
+    USUARIO ||--o{ INSCRICAO : "realiza"
+    EVENTO ||--o{ INSCRICAO : "recebe"
+    INSCRICAO }o--o{ ATIVIDADE : "participa de"
+    PALESTRANTE }o--o{ ATIVIDADE : "ministra"
+    INSCRICAO ||--o| INGRESSO : "gera"
+    INSCRICAO ||--o{ CERTIFICADO : "dá direito a"
+    ATIVIDADE |o--o{ CERTIFICADO : "certifica"
+    ORGANIZADOR ||--o{ NOTIFICACAO : "envia"
+    EVENTO ||--o{ NOTIFICACAO : "refere-se a"
 ```
 
 ## 4. Esquema Relacional
