@@ -3,112 +3,158 @@
 ## 1. Especificação dos Requisitos e Modelo Conceitual
 
 ### **ID:** **RF01**
-* **Título:** Cadastro de Participante
-* **Descrição:** O sistema deve permitir que o usuário crie uma conta informando nome completo, CPF, e-mail e senha para ele interagir com o sistema.
+* **Título:** Cadastro de Usuário
+* **Descrição:** O sistema deve permitir que um visitante crie uma conta informando nome completo, CPF, e-mail e senha.
   * └── **RN 01 - Dados do Cadastro:** O mesmo CPF e o e-mail utilizados para a criação de uma conta não devem ser usados como parte do cadastro de outra conta.
+  * └── **RN 02 - Campos obrigatŕoios:** Nome, CPF, e-mail, e senha são obrigatórios.
+  * └── **RN 03 - Validação:** O CPF deve ter 11 digitos váilidos e e-mail deve ser válido.
+  * └── **RN 04 - Perfil Inicial:** Toda conta nasce com um perfil participante.
+  * └── **RNF 01:** A senha é armazenada com hash.
 * **Prioridade:** Alta
 * **Status:** Concluído
 
 ### **ID:** **RF02**
-* **Título:** Cadastro de Atividades
-* **Descrição:** O sistema deve permitir criar e associar uma ou mais atividades (título, horário, local e carga horária) a um evento.
-  * └── **RN 01 - Permissão de Cadastro:** Apenas o organizador do evento tem permissão de cadastrar uma atividade.
+* **Título:** Perfil de Organizador
+* **Descrição:** Um usuário autenticado pode obter o perfil organizador informando instituição, CNPJ e contato.
+  * └── **RN 01 - Conta única:** O perfil é adiciona a conta existente (não cria outra). Um usuário pode ser participante e organizador ao mesmo tempo.
+  * └── **RN 02 - Unicidade:** O CNPJ não pode estar vinculado a outro organizador, e um usuário tem no máximo um perfil de organizador.
+  * └── **RN 03 - Validação:** O CNPJ deve ter 14 dígitos válidos. Instituição, CNPJ e contato são obrigatórios.
 * **Prioridade:** Alta
 * **Status:** Concluído
 
 ### **ID:** **RF03**
-* **Título:** Inscrição em Eventos
-* **Descrição:** O sistema deve permitir que usuários possam se inscrever em eventos para garantir a sua participação.
-  * └── **RN 01 - Autenticação:** O usuário deve estar obrigatoriamente autenticado no sistema para iniciar e concluir o processo de inscrição.
-  * └── **RN 02 - Unicidade:** O sistema deve impedir que um mesmo usuário realize mais de uma inscrição para o mesmo evento.
-  * └── **RN 03 - Disponibilidade e Prazo:** A inscrição só deve ser permitida se o evento ainda possuir vagas disponíveis e estiver dentro do período estipulado para as inscrições.
-  * └── **RN 04 - Confirmação:** Após a validação e conclusão da inscrição, o sistema deve registrar a participação na base de dados, abater uma vaga do total disponível e exibir uma mensagem ou comprovante de confirmação ao usuário.
+* **Título:** Gerenciamento de locais
+* **Descrição:** O organizador pode cadastrar locais informando nome, endereço e capacidade.tividade.
+  * └── **RN 01:** A capacidade deve ser inteira ≥ 1.
+  * └── **RN 02 - Unicidade:** Não pode haver dois locais com o mesmo nome e endereço.
+  * └── **RN 03 - Exclusão:** Local vinculado a algum evento não pode ser excluído.
+  * └── **RN 04:** Qualquer organizador pode cadastrar, e o local fica disponível para todos.
 * **Prioridade:** Alta
 * **Status:** Concluído
 
 ### **ID:** **RF04**
-* **Título:** Emissão de Certificados
-* **Descrição:** O sistema deve permitir a criação e emissão de certificados únicos para cada participante de um evento, contendo ID, data de emissão, código de validação, tipo do certificado e quantidade de horas complementares fornecidas pelo evento.
-  * └── **RN 01 - Confirmação:** Um certificado somente pode ser emitido quando o participante cumprir os critérios estabelecidos para o evento ou atividade.
-  * └── **RN 02 - Formato do Certificado:** O certificado deve ser emitido utilizando o formato PDF.
+* **Título:** Cadastro de Eventos
+* **Descrição:** O sistema deve permitir que o organizador crie um Evento informando título, tipo, modalidade, local (ou link, se online), data/hora de início e fim, número de vagas e se é gratuito ou pago (com valor).
+  * └── **RN 01 - Permissão:** Apenas organizadores criam eventos, e o criador é o organizador do evento.
+  * └── **RN 02 - Tipo:** Cultural, Acadêmico ou Profissional.
+  * └── **RN 03 - Modalidade:** Presencial (exige local cadastrado) ou Online (exige link/plataforma).
+  * └── **RN 04 - Datas:** O fim deve ser posterior ao início, e o início não pode estar no passado.
+  * └── **RN 05 - Vagas:** Inteiro ≥ 1, e não pode exceder a capacidade do local (presencial).
+  * └── **RN 06 - Valor:** Evento gratuito tem valor zero, e evento pago exige valor > 0.
+  * └── **RN 07 - Duplicidade:** Não pode haver dois eventos Publicados ou Em andamento no mesmo local com períodos sobrepostos.  
 * **Prioridade:** Alta
 * **Status:** Concluído
 
-
 ### **ID:** **RF05**
-* **Título:** Cadastro de Organizador
-* **Descrição:** O sistema deve permitir que o usuário crie uma conta informando nome completo, CPF, e-mail, senha e instituição para ele cadastrar eventos no sistema.
-  * └── **RN 01 - Dados do Cadastro:**  O mesmo CPF e o e-mail utilizados para a criação de uma conta não devem ser usados como parte do cadastro de outra conta.
-* **Prioridade:** Alta
+* **Título:** Ciclo de vida e Publicação do Evento
+* **Descrição:** O organizador publica e cancela eventos, que seguem os status Rascunho → Publicado → Em andamento → Encerrado (ou Cancelado).
+  * └── **RN01:** Todo evento nasce como Rascunho.
+  * └── **RN02 - Publicação:** Só publica se os dados obrigatórios estiverem preenchidos e houver pelo menos uma atividade.
+  * └── **RN03:** As transições para Em andamento e Encerrado são automáticas pela data. Cancelado é ação do organizador.
+  * └── **RN04:** Evento Publicado só pode ser cancelado, não excluído. Rascunho pode ser excluído.
+  * └── **RN05:** Encerrado e Cancelado são somente leitura.
 * **Status:** Concluído
 
 ### **ID:** **RF06**
-* **Título:** Cadastro de Eventos
-* **Descrição:** O sistema deve permitir que o organizador crie um Evento informando título, data de início, data de fim, local, vagas e tipo de evento para que o participante possa se inscrever.
-  * └── **RN 01 - Duplicidade de Evento:** Não pode haver o cadastramento de um evento com a mesma data, local e horário que outro que ainda está disponível.
-* **Prioridade:** Alta
+* **Título:** Edição de Eventos
+* **Descrição:** O organizador edita dados do evento e de suas atividades conforme o status
+  * └── **RN01:** Em Rascunho edita tudo. Em Publicado, as vagas não podem ficar abaixo do número de inscritos.
+  * └── **RN02:** O organizador só edita eventos de sua autoria.
+  * └── **RN03:** Mudança de data, horário, local ou cancelamento dispara notificação aos inscritos (RF18).
 * **Status:** Concluído
 
 ### **ID:** **RF07**
-* **Título:** Criação de Ingressos
-* **Descrição:** O sistema deve permitir a criação de ingressos para os participantes de eventos, contendo um código de identificação único, o valor e a data de emissão.
-  * └── **RN 01 - Unicidade do Código:** O código de cada ingresso deve ser único para cada participante.
-  * └── **RN 02 - Unicidade do Ingresso:** Cada participante deve possuir apenas um ingresso por evento.
+* **Título:** Cadastro de Atividades
+* **Descrição:** O organizador cria atividades de um evento informando título, data/hora de início e fim e limite de vagas (opcional).
+  * └── **RN01 - Permissão:** Só o organizador do evento cadastra.
+  * └── **RN02 - Período:** A atividade deve estar dentro do período do evento.
+  * └── **RN03 - Carga horária:** Calculada (fim − início), não digitada.
+  * └── **RN04 - Vagas:** Sem limite informado, a atividade é aberta. Se informado, não pode exceder as vagas do evento.
+  * └── **RN05:** A atividade só existe vinculada a um evento. É a entidade fraca do modelo.
 * **Prioridade:** Alta
 * **Status:** Concluído
 
-### *ID:* *RF08*
-* *Título:* Gerenciamento de Palestrantes
-* *Descrição:*  O sistema deve permitir o cadastro de palestrantes, armazenando suas informações como nome, e-mail, instituição, e área de atuação. 
-  * └── **RN 01 - Unicidade:** O sistema deve impedir que dois palestrantes se cadastrem com o mesmo e-mail ou cpf.
-* *Prioridade:* Alta
-* *Status:* Concluído
+### **ID:** **RF08**
+* **Título:** Cadastro de Palestrantes
+* **Descrição:** O organizador cadastra palestrantes informando nome, CPF, e-mail, instituição e área de atuação.
+    * └── **RN 01 - Permissão:** Só organizadores cadastram.
+    * └── **RN 02 - Unicidade:** CPF e e-mail não podem se repetir. Se o CPF já existir, reaproveita o registro.
+    * └── **RN 03:** Palestrante é só um registro de dados e não possui conta nem senha.
+    * └── **RN 04:** Nome, CPF e e-mail são obrigatórios. Instituição e área são opcionais.
 
-### *ID:* *RF09*
-* *Título:* Acesso ao Catálogo 
-* *Descrição:* O sistema deve permitir que o participante acesse o catálogo que é composto por um conjunto de eventos que ele pode acessar.
-* *Prioridade:* Alta
-* *Status:* Concluído
+### **ID:** **RF09**
+* **Título:** Vinculação de Palestrantes
+* **Descrição:** O organizador vincula e desvincula palestrantes às atividades.
+    * └── **RN 01 - Permissão:** Só o organizador do evento.
+    * └── **RN 02 - Conflito de horário:** Um palestrante não pode ser vinculado a atividades com horários sobrepostos, mesmo de eventos diferentes.
+    * └── **RN 03 - Quantidade:** Uma atividade pode ter vários palestrantes, e um palestrante pode estar em várias atividades.
 
 ### **ID:** **RF10**
-* **Título:** Sistema de Notificações
-* **Descrição:** O sistema deve permitir o envio de notificações por parte do organizador para todos os inscritos no evento por e-mail, informando eventuais modificações nas atividades ou datas do evento.
-  * └── **RN 01 - Permissão de Acesso:** Apenas o organizador tem permissão para redigir e disparar notificações.
-  * └── **RN 02 - Público-Alvo:** O envio deve contemplar exclusivamente os usuários com inscrição confirmada no respectivo evento, utilizando o endereço de e-mail cadastrado no perfil de cada participante.
-  * └── **RN 03 - Conteúdo Obrigatório:** O organizador deve informar o assunto e o corpo da mensagem antes de confirmar o envio.
-  * └── **RN 04 - Registro de Envio:** O sistema deve registrar o histórico das notificações enviadas (data, hora, autor e conteúdo) para fins de auditoria e consulta.
-* **Prioridade:** Alta
-* **Status:** Concluído
+* **Título:** Catálogo e Filtragem de Eventos
+* **Descrição:** O participante acessa o catálogo e filtra por tipo, data, local e modalidade.
+    * └── **RN 01 - Visibilidade:** Só aparecem eventos Publicados ou Em andamento.
+    * └── **RN 02 - Combinação:** Os filtros são cumulativos (E lógico).
 
 ### **ID:** **RF11**
-* **Título:** Vinculação de Palestrantes
-* **Descrição:** O sistema deve permitir que organizadores vinculem palestrantes às atividades dos eventos.
-  * └── **RN 01 - Conflito de Horário:** Um palestrante não pode ser vinculado em duas atividades ou eventos que ocorram no mesmo horário.
-  * └── **RN 02 - Vinculação:** Apenas o organizador pode vincular um palestrante.
-* **Prioridade:** Alta
-* **Status:** Concluído
+* **Título:** Inscrição em Eventos
+* **Descrição:** O participante autenticado se inscreve em um evento e, opcionalmente, em atividades dele.
+    * └── **RN 01 - Unicidade:** Um usuário só tem uma inscrição por evento, e só se inscreve uma vez em cada atividade.
+    * └── **RN 02 - Prazo e status:** Só em eventos Publicados e antes do início.
+    * └── **RN 03 - Vagas:** Exige vaga no evento, e atividades com limite exigem vaga na atividade.
+    * └── **RN 04 - Conflito:** Não pode se inscrever em atividades com horários sobrepostos.
+    * └── **RN 05 - Confirmação:** Ao concluir, registra a inscrição e gera o ingresso (RF13).
 
 ### **ID:** **RF12**
-* **Título:** Consulta de Certificados
-* **Descrição:** O sistema deve permitir que os participantes consultem e obtenham seus certificados emitidos pela plataforma.
-  * └── **RN 01 - Certificado Próprio:** O participante deve ser capaz de acessar apenas os seus próprios certificados.
-* **Prioridade:** Alta
-* **Status:** Concluído
+* **Título:** Cancelamento de Inscrição
+* **Descrição:** O participante consulta e cancela sua inscrição.
+    * └── **RN 01:** Só antes do início do evento.
+    * └── **RN 02:** Ao cancelar, as vagas voltam. A inscrição fica com status Cancelada (não é apagada).
 
-### *ID:* *RF13*
-* *Título:*  Filtragem de eventos
-* *Descrição:* O sistema deve permitir que os participantes filtrem os eventos disponíveis por categorias  (Sociais, Acadêmicos, Esportivos) , data, local, e modalidade (presencial ou online).
-  * └── **RN 01 - Visibilidade:** A filtragem deve considerar apenas ventos que estejam com status  “Ativo” no sistema.
-  * └── **RN 02 - Combinação de Filtros:** O sistema deve permitir a aplicação simultânea de múltiplos filtros (ex: eventos Acadêmicos + Online + em determinada data), retornando apenas os eventos que atendam a todos os critérios selecionados.
-* *Prioridade:* Alta
-* *Status:* Concluído
+### **ID:** **RF13**
+* **Título:** Ingressos
+* **Descrição:** O sistema gera automaticamente um ingresso por inscrição confirmada, com código único, valor e data de emissão.
+    * └── **RN 01:** O código é único.
+    * └── **RN 02:** Um ingresso por inscrição.
+    * └── **RN 03:** O valor é o do evento no momento da inscrição.
 
 ### **ID:** **RF14**
+* **Título:** Registro de Presença
+* **Descrição:** O organizador registra a presença dos inscritos em cada atividade.
+    * └── **RN 01:** Só inscritos na atividade (ou no evento, se for aberta).
+    * └── **RN 02:** Só durante ou após a atividade.
+    * └── **RN 03:** Pode ser corrigido até o evento ser encerrado.
+
+### **ID:** **RF15**
+* **Título:** Emissão de Certificados
+* **Descrição:** Ao encerrar o evento, o sistema emite certificados em PDF com ID, data de emissão, código de validação, tipo (atividade ou evento) e horas.
+    * └── **RN 01 - Momento:** Emitidos quando o evento muda para Encerrado.
+    * └── **RN 02 - Elegibilidade:** Exige inscrição ativa, e inscrição cancelada não gera certificado.
+    * └── **RN 03 - Por atividade:** Um certificado por atividade com presença confirmada, com a carga horária dela.
+    * └── **RN 04 - Geral:** Um certificado do evento se a presença for ≥ 75% da carga horária das atividades inscritas.
+    * └── **RN 05 - Unicidade:** O código de validação é único.
+
+### **ID:** **RF16**
+* **Título:** Consulta de Certificados
+* **Descrição:** O participante consulta e baixa seus certificados.
+    * └── **RN 01:** Só acessa os próprios.
+
+### **ID:** **RF17**
 * **Título:** Contagem de Horas
-* **Descrição:** O sistema deve contabilizar automaticamente a carga horária dos eventos para cada participante.
-  * └── **RN 01 - Registro de Horas:** A carga horária de um evento somente deve ser contabilizada quando o participante possuir o certificado correspondente.
-* **Prioridade:** Alta
-* **Status:** Concluído
+* **Descrição:** O sistema soma a carga horária das atividades com presença registrada.
+    * └── **RN 01:** A inscrição sozinha não conta, só presença.
+    * └── **RN 02:** O total pode ser filtrado por tipo de evento e período.
+
+### **ID:** **RF18**
+* **Título:** Notificações
+* **Descrição:** O organizador envia notificações por e-mail aos inscritos sobre mudanças no evento.
+    * └── **RN 01:** Só o organizador do evento redige e dispara.
+    * └── **RN 02:** O público-alvo são os inscritos com inscrição confirmada.
+    * └── **RN 03:** Assunto e corpo são obrigatórios.
+    * └── **RN 04:** Registra histórico (data/hora, autor, evento, conteúdo).
+
+### **ID:** **RF19**
+* **Título:** Lista de Inscritos
+* **Descrição:** O organizador consulta os inscritos do seu evento, podendo filtrar por atividade.
 
 
 ## 2. MER (Modelo Entidade-Relacionamento)
@@ -117,10 +163,10 @@
 
 | Entidade | Atributos | Chave primária | Observações |
 | --- | --- | --- | --- |
-| Usuário | id_usuario, cpf, nome, email | id_usuario | cpf e email devem ser `únicos` |
+| Usuário | id_usuario, cpf, nome, email, senha_hash | id_usuario | cpf e email devem ser `únicos` |
 | Evento | id_evento, titulo, descricao, data_inicio, data_fim, local, tipo, vagas_totais, numero_inscritos, vagas_disponiveis | id_evento | vagas_disponiveis é um atributo derivado: `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`. `numero_inscritos` é equivalente a quantidade de `Ingresso` do evento |
 | Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas | id_certificado | `codigo_validacao` deve ser `único` |
-| Organizador | id_usuario | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario` |
+| Organizador | id_usuario, instituicao, cnpj, contato | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario` |
 | Ingresso | codigo, valor, data_emissao, id_usuario | codigo + id_usuario | Um ingresso por usuário para cada evento, `id_usuario` é chave estrangeira para `Usuario`. `codigo` e `id_usuario` formam uma chave composta |
 | Palestrante | id_palestrante, nome, cpf, email, instituicao, area_atuacao | id_palestrante | `cpf` e `email` devem ser `únicos`. Entidade independente de Usuário, pois palestrante não precisa de login |
 | Atividade (entidade fraca) | numero_atividade, titulo, data_hora_inicio, data_hora_fim, local, carga_horaria | id_evento + numero_atividade | Depende de Evento. `numero_atividade` é a chave parcial. `id_evento` é chave estrangeira para `Evento`|
