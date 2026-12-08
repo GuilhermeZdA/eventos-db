@@ -43,7 +43,18 @@ O modelo atende a três perfis de usuário:
 - **Organizador:** é um perfil adicional de uma conta já existente (um mesmo usuário pode ser participante e organizador). Ele cria e publica eventos, cadastra atividades e locais, vincula palestrantes, registra presenças e envia notificações aos inscritos.
 - **Palestrante:** é apenas um registro de dados, sem conta de acesso, e pode ser vinculado a atividades de eventos de diferentes organizadores.
 
-O banco de dados projetado responde à questão de pesquisa da seguinte forma:
+## Questão de Pesquisa
+
+O sistema poderia simplificar a organização e o gerenciamento de eventos ao reunir em um só lugar tarefas que hoje costumam ficar espalhadas por várias ferramentas: inscrições, divulgação, controle de participantes e emissão de certificados. O sistema proposto faz isso da seguinte forma:
+
+- Cadastro centralizado
+- Programação organizada
+- Incrições controladas
+- Ingressos identificados
+- Comunicação por notificações
+- Gerenciamento de certificados
+
+Para isso, o banco de dado organiza todas essas entidades para que cada informação estruturada possa ser consultada quando necessária.
 
 ### Resumo do Modelo
 
@@ -74,8 +85,14 @@ A documentação técnica completa, contendo especificação de requisitos, MER,
 
 ## Estrutura do Repositório
 
-### Conteúdo de `tp1/modelagem.md`
+    eventos-db/
+    ├── README.md
+    └── tp1/
+        └── modelagem.md
 
+---
+
+### Conteúdo de `tp1/modelagem.md`
 1. Especificação dos Requisitos e Modelo Conceitual
 2. MER
 3. DER 
