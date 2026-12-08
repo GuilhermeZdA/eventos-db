@@ -393,6 +393,7 @@ erDiagram
 | cpf | CHAR | UK, NOT NULL | somente números |
 | nome | VARCHAR | NOT NULL |  |
 | email | VARCHAR | UK, NOT NULL |  |
+| senha_hash | VARCHAR | NOT NULL | |
 
 ### Local
 
@@ -421,6 +422,9 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
+| instituicao | VARCHAR | NOT NULL |  |
+| cnpj | VARCHAR | UK, NOT NULL | |
+| contato | VARCHAR | NOT NULL | |
 
 ### Evento
 
@@ -428,14 +432,16 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | --- | --- | --- | --- |
 | id_evento | INT | PK | identificador do evento |
 | titulo | VARCHAR | NOT NULL |  |
-| descricao | TEXT |  | descrição do evento é opcional |
+| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
+| modalidade | VARCHAR | NOT NULL | valores pré-definidos (ex.: presencial, online, híbrido) |
+| link_online | VARCHAR |  | opcional, usado em eventos online ou híbridos |
 | data_inicio | DATETIME | NOT NULL |  |
 | data_fim | DATETIME | NOT NULL | deve ser maior ou igual a `data_inicio` |
-| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
-| vagas_totais | INT | NOT NULL | deve ser maior que 0 |
+| vagas | INT | NOT NULL | deve ser maior que 0 |
+| valor | DECIMAL | NOT NULL | deve ser maior ou igual a 0 (0 para eventos gratuitos) |
+| status | VARCHAR | NOT NULL | valores pré-definidos (ex.: aberto, encerrado, cancelado) |
 | id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | chave estrangeira que é chave primária de `Organizador`, relação **1:N** |
 | id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N**; pode ser NULL em eventos online |
-
 **Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Inscrição` do evento com status `confirmada`, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
 
 ### Notificação
@@ -479,13 +485,6 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | numero_atividade | INT | PK (composta), FK composta -> Atividade(id_evento, numero_atividade) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`); chave parcial da entidade fraca `Atividade` |
 | id_palestrante | INT | PK (composta), FK -> Palestrante(id_palestrante) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`) |
 
-### Usuario_Notificacao
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_usuario | INT | PK (composta), FK -> USUARIO(id_usuario) | Parte da chave composta (Relacionamento **N:M** de `Usuario` e `Notificação`) |
-| id_notificacao | INT | PK (composta), FK -> NOTIFICACAO(id_notificacao) | Parte da chave composta (Relacionamento **N:M** de `Usuario` e `Notificação`) |
-
 ### Ingresso
 
 | Coluna | Tipo | Restrições | Observações |
@@ -506,6 +505,29 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
 | id_evento | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
 | numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
+
+### Ministra
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_palestrante | INT | PK, FK composta -> Palestrante(id_palestrante) | chave estrangeira de Palesstrante |
+| id_evento | INT | PK, FK composta -> Evento(id_evento) | chave estrangeira do Evento |
+
+
+### Notificacao_usuario
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_usuario | INT | PK, FK composta -> Usuario(id_usuario) | chave estrangeira de Usuario |
+| id_notificacao | INT | PK, FK composta -> Notificacao(id_notificacao) | chave estrangeira de Notificação |
+| lida | INT | NOT NULL |valor 1 caso tenha sido lida e 0 se ainda não foi lida |
+| data_leitura |  DATE |  | armazena a data e hora na hora que foi lida |
+
+### Participa
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_usuario | INT | PK, FK composta -> Usuario(id_usuario) | chave estrangeira de Usuario |
+| id_evento | INT | PK, FK composta -> Evento(id_evento) | chave estrangeira de Evento |
+
 
 ## 6. Amostra Mínima de Dados
 ## 7. Consultas em Linguagem Natural
