@@ -791,6 +791,26 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 
 ## 7. Normalização 
+### Dependências Funcionais (DFs)
+---
+| Tabela | Dependências funcionais |
+| --- | --- |
+| Usuario | `id_usuario` -> `cpf`, `nome`, `email`, `senha_hash`. `cpf` -> `id_usuario` e `email` -> `id_usuario` (chaves candidatas)|
+| Organizador | `id_usuario` -> `instituicao`, `cnpj`, `contato`. Também `cnpj` -> `id_usuario` |
+| Local | `id_local` -> `nome`, `logradouro`, `numero`, `bairro`, `cidade`, `uf`, `capacidade`. Também (`nome`, `logradouro`, `numero`, `cidade`, `uf`) -> `id_local` |
+| Evento | `id_evento` -> `titulo`, `tipo`, `modalidade`, `link_online`, `data_inicio`, `data_fim`, `vagas`, `valor`, `status`, `id_organizador`, `id_local` |
+| Atividade | (`id_evento`, `numero_atividade`) -> `titulo`, `data_hora_inicio`, `data_hora_fim`, `vagas` |
+| Palestrante | `id_palestrante` -> `nome`, `cpf`, `email`, `instituicao`, `area_atuacao`. Também `cpf` -> `id_palestrante` e `email` -> `id_palestrante` |
+| Ministra | Sem atributos fora da chave (`id_palestrante`, `id_evento`, `numero_atividade`) |
+| Inscricao | `id_inscricao` -> `id_usuario`, `id_evento`, `data_inscricao`, `status`. Também (`id_usuario`, `id_evento`) -> `id_inscricao` |
+| Inscricao_Atividade | (`id_inscricao`, `id_evento`, `numero_atividade`) -> `presenca` |
+| Ingresso | `codigo` -> `id_inscricao`, `valor`, `data_emissao`. Também `id_inscricao` -> `codigo` |
+| Certificado | `id_certificado` -> `data_emissao`, `codigo_validacao`, `tipo`, `horas`, `id_inscricao`. Também `codigo_validacao` -> `id_certificado` |
+| Certificado_Atividade | `id_certificado` -> `id_evento`, `numero_atividade` |
+| Notificacao | `id_notificacao` -> `assunto`, `corpo`, `data_hora_envio`, `id_evento` |
+| Notificacao_usuario | (`id_usuario`, `id_notificacao`) -> `lida`, `data_leitura` |
+
+`Ingresso.valor` não é derivado de `Evento.valor`: o RF13 (RN03) guarda o valor do evento **no momento da inscrição**, que pode mudar depois.
 
 ### Primeira Forma Normal (1FN)
 ---
@@ -891,14 +911,6 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 1 | 3 | 2 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Mesa-redonda sobre IA | 2026-11-12 09:00 | Júlia Nunes | Universidade Regional |
 | 1 | 3 | 3 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Mesa-redonda sobre IA | 2026-11-12 09:00 | Paulo Henrique | NULL |
 
-**Dependências funcionais (DFs)**
-
-| DF | Dependência | Justificativa (regra de negócio) |
-| --- | --- | --- |
-| DF1 | `id_evento` → `titulo_evento`, `id_organizador` | Cada evento tem um título e é criado por um único organizador |
-| DF2 | `id_organizador` → `nome_organizador` | O organizador é um usuário, e o nome pertence ao usuário |
-| DF3 | `id_evento`, `numero_atividade` → `titulo_atividade`, `data_hora_inicio` | A atividade é entidade fraca: só é identificada junto com o evento |
-| DF4 | `id_palestrante` → `nome_palestrante`, `instituicao` | Os dados do palestrante não mudam conforme a atividade. |
 
 ### Segunda Forma Normal (2FN)
 ---
