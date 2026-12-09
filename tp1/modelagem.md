@@ -891,6 +891,14 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 1 | 3 | 2 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Mesa-redonda sobre IA | 2026-11-12 09:00 | Júlia Nunes | Universidade Regional |
 | 1 | 3 | 3 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Mesa-redonda sobre IA | 2026-11-12 09:00 | Paulo Henrique | NULL |
 
+**Dependências funcionais (DFs)**
+
+| DF | Dependência | Justificativa (regra de negócio) |
+| --- | --- | --- |
+| DF1 | `id_evento` → `titulo_evento`, `id_organizador` | Cada evento tem um título e é criado por um único organizador |
+| DF2 | `id_organizador` → `nome_organizador` | O organizador é um usuário, e o nome pertence ao usuário |
+| DF3 | `id_evento`, `numero_atividade` → `titulo_atividade`, `data_hora_inicio` | A atividade é entidade fraca: só é identificada junto com o evento |
+| DF4 | `id_palestrante` → `nome_palestrante`, `instituicao` | Os dados do palestrante não mudam conforme a atividade. |
 
 ### Segunda Forma Normal (2FN)
 ---
