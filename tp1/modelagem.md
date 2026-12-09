@@ -37,9 +37,9 @@
 ---
 ### **ID:** **RF03**
 * **Título:** Gerenciamento de locais
-* **Descrição:** O organizador pode cadastrar locais informando nome, endereço e capacidade.tividade.
+* **Descrição:** O organizador pode cadastrar locais informando nome, endereço e capacidade.
   * └── **RN 01:** A capacidade deve ser inteira ≥ 1.
-  * └── **RN 02 - Unicidade:** Não pode haver dois locais com o mesmo nome e endereço.
+  * └── **RN 02 - Unicidade:** Não pode haver dois locais com o mesmo nome, logradouro, número, cidade e UF..
   * └── **RN 03 - Exclusão:** Local vinculado a algum evento não pode ser excluído.
   * └── **RN 04:** Qualquer organizador pode cadastrar, e o local fica disponível para todos.
 ---
@@ -171,7 +171,7 @@
 | --- | --- | --- | --- |
 | Usuário | id_usuario, cpf, nome, email, senha_hash | id_usuario | cpf e email devem ser `únicos` |
 | Organizador | id_usuario, instituicao, cnpj, contato | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario`. `cnpj` é único |
-| Local | id_local, nome, endereco, capacidade | id_local | `nome` + `endereco` são únicos. `capacidade` >= 1 |
+| Local | id_local, nome, logradouro, numero, bairro, cidade, uf, capacidade | id_local | `nome` + `logradouro` + `numero` + `cidade` + `uf` são únicos. `capacidade` >= 1 |
 | Evento | id_evento, titulo, tipo, modalidade, link_online, data_inicio, data_fim, vagas, valor, status, id_organizador, id_local | id_evento | `tipo`: Cultural, Acadêmico ou Profissional. `modalidade`: Presencial ou Online. `status`: Rascunho, Publicado, Em andamento, Encerrado ou Cancelado. `id_local` é obrigatório se presencial e `link_online` se online. `valor` = 0 se gratuito. |
 | Atividade (entidade fraca) |numero_atividade, titulo, data_hora_inicio, data_hora_fim, vagas, id_evento | id_evento + numero_atividade | Depende de Evento. `numero_atividade` é a chave parcial. `id_evento` é chave estrangeira para `Evento`. `vagas` é opcional (NULL = atividade aberta)|
 | Palestrante | id_palestrante, nome, cpf, email, instituicao, area_atuacao | id_palestrante | `cpf` e `email` devem ser `únicos`. Entidade independente de Usuário, pois palestrante não precisa de login |
@@ -296,7 +296,11 @@ erDiagram
     LOCAL {
         int id_local PK
         string nome
-        string endereco
+        string logradouro
+        string numero
+        string bairro
+        string cidade
+        char uf
         int capacidade
     }
 
@@ -398,8 +402,14 @@ erDiagram
 | --- | --- | --- | ---|
 | id_local | INT | PK | identificador do local |
 | nome | VARCHAR | NOT NULL | nome do local |
-| endereco | VARCHAR |  | opcional, já que eventos online não tem local |
+| logradouro | VARCHAR | NOT NULL | rua, avenida, praça etc. |
+| numero | VARCHAR | NOT NULL | aceita "s/n" |
+| bairro | VARCHAR | NOT NULL |  |
+| cidade | VARCHAR | NOT NULL |  |
+| uf | CHAR(2) | NOT NULL | sigla do estado |
 | capacidade | INT | >= 1 |  |
+
+`UK composta: (nome, logradouro, numero, cidade, uf)`
 
 ### Palestrante
 ---
@@ -535,13 +545,14 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 ### Local
 ---
-| id_local | nome | endereco | capacidade |
-| --- | --- | --- | --- |
-| 1 | Auditório Central do CCT | Av. Exemplo, 100, Juazeiro do Norte/CE | 200 |
-| 2 | Teatro Municipal | Rua Modelo, 50, Juazeiro do Norte/CE | 350 |
-| 3 | Centro de Convenções do Cariri | Av. Amostra, 300, Crato/CE | 500 |
-| 4 | Laboratório de Informática 2 | Av. Exemplo, 100, Juazeiro do Norte/CE | 40 |
-| 5 | Praça de Eventos de Barbalha | Praça Fictícia, s/n, Barbalha/CE | 1000 |
+| id_local | nome | logradouro | numero | bairro | cidade | uf | capacidade |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Auditório Central do CCT | Av. Exemplo | 100 | Centro | Juazeiro do Norte | CE | 200 |
+| 2 | Teatro Municipal | Rua Modelo | 50 | Centro | Juazeiro do Norte | CE | 350 |
+| 3 | Centro de Convenções do Cariri | Av. Amostra | 300 | Centro | Crato | CE | 500 |
+| 4 | Laboratório de Informática 2 | Av. Exemplo | 100 | Centro | Juazeiro do Norte | CE | 40 |
+| 5 | Praça de Eventos de Barbalha | Praça Fictícia | s/n | Centro | Barbalha | CE | 1000 |
+
 
 ### Palestrante
 ---
@@ -758,7 +769,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 |---|---|---|
 | Usuário | Sim | Atributos atômicos; PK `id_usuario` |
 | Organizador | Sim | Atributos atômicos; PK `id_usuario` (também FK para Usuário) |
-| Local | Sim | `endereco` é tratado como valor único |
+| Local | Sim | Endereço decomposto em logradouro, numero, bairro, cidade e uf, todos atômicos; PK id_local |
 | Evento | Sim | `tipo`, `modalidade` e `status` guardam um único valor de domínio |
 | Atividade | Sim | Atributos atômicos; PK composta |
 | Palestrante | Sim | Atributos atômicos; PK `id_palestrante` |
