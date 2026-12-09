@@ -539,3 +539,37 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Q3 | Quantas horas de atividades um usuário acumulou com presença registrada, separadas por tipo de evento? | `usuario`, `inscricao`, `atividade`, `evento` |
 | Q4 | Quais certificados um determinado usuário recebeu, com o tipo, as horas e o evento correspondente? | `certificado`, `inscricao`, `evento`, `atividade` |
 | Q5 | Quais notificações foram enviadas sobre um determinado evento, por qual organizador, e quantos destinatários já as leram? | `notificacao`, `organizador`, `usuario`, `evento` |
+
+## 8. Normalização 
+
+### Primeira Forma Normal (1FN)
+
+**Regra:** todos os atributos devem ser atômicos (um único valor por coluna), sem grupos repetitivos nem colunas multivaloradas, e cada tabela deve ter uma chave primária definida.
+
+**Análise:**
+
+| Entidade | Atende? | Justificativa |
+|---|---|---|
+| Usuário | Sim | Atributos atômicos; PK `id_usuario` |
+| Organizador | Sim | Atributos atômicos; PK `id_usuario` (também FK para Usuário) |
+| Local | Sim | `endereco` é tratado como valor único |
+| Evento | Sim | `tipo`, `modalidade` e `status` guardam um único valor de domínio |
+| Atividade | Sim | Atributos atômicos; PK composta |
+| Palestrante | Sim | Atributos atômicos; PK `id_palestrante` |
+| Inscrição | Sim | Atributos atômicos; PK `id_inscricao` |
+| Ingresso | Sim | Atributos atômicos; PK `codigo` |
+| Certificado | Sim | Atributos atômicos; PK `id_certificado` |
+| Notificação | Sim | Atributos atômicos; PK `id_notificacao` |
+
+### Segunda Forma Normal (2FN)
+
+**Regra:** Atributos não chave devem depender da chave primária como um e não parcialmente
+
+**Verificação da tabela Atividade:**
+
+| Atributo | Depende de | É Parcial? |
+|---|---|---|
+| `titulo` | (`id_evento`, `numero_atividade`) | Não |
+| `data_hora_inicio` | (`id_evento`, `numero_atividade`) | Não |
+| `data_hora_fim` | (`id_evento`, `numero_atividade`) | Não |
+| `vagas` | (`id_evento`, `numero_atividade`) | Não |
