@@ -1,5 +1,21 @@
 # TP1: Modelagem de Banco de Dados
 
+## Sumário
+
+* [**1.** Especificação dos Requisitos](#1-especificação-dos-requisitos-e-modelo-conceitual)
+* [**2.** Modelo Entidade-Relacionamento (MER)](#2-mer-modelo-entidade-relacionamento)
+
+    * [**2.1.** Entidades](#21---entidades)
+    * [**2.2.** Relacionamentos](#22---relacionamentos)
+    * [**2.3.** Modelo conceitual](#23-mer-simplificado-modelo-conceitual)
+* [**3.** Diagrama Entidade-Relacionamento (DER)](#3-der-diagrama-entidade-relacionamento)
+* [**4.** Esquema Relacional](#4-esquema-relacional)
+* [**5.** Amostra Mínima de Dados](#5-amostra-mínima-de-dados)
+* [**6.** Consultas em Linguagem Natural](#6-consultas-em-linguagem-natural)
+* [**7.** Normalização](#7-normalização)
+
+---
+
 ## 1. Especificação dos Requisitos e Modelo Conceitual
 
 ### **ID:** **RF01**
@@ -10,18 +26,15 @@
   * └── **RN 03 - Validação:** O CPF deve ter 11 digitos váilidos e e-mail deve ser válido.
   * └── **RN 04 - Perfil Inicial:** Toda conta nasce com um perfil participante.
   * └── **RNF 01:** A senha é armazenada com hash.
-* **Prioridade:** Alta
-* **Status:** Concluído
 
+---
 ### **ID:** **RF02**
 * **Título:** Perfil de Organizador
 * **Descrição:** Um usuário autenticado pode obter o perfil organizador informando instituição, CNPJ e contato.
   * └── **RN 01 - Conta única:** O perfil é adiciona a conta existente (não cria outra). Um usuário pode ser participante e organizador ao mesmo tempo.
   * └── **RN 02 - Unicidade:** O CNPJ não pode estar vinculado a outro organizador, e um usuário tem no máximo um perfil de organizador.
   * └── **RN 03 - Validação:** O CNPJ deve ter 14 dígitos válidos. Instituição, CNPJ e contato são obrigatórios.
-* **Prioridade:** Alta
-* **Status:** Concluído
-
+---
 ### **ID:** **RF03**
 * **Título:** Gerenciamento de locais
 * **Descrição:** O organizador pode cadastrar locais informando nome, endereço e capacidade.tividade.
@@ -29,9 +42,7 @@
   * └── **RN 02 - Unicidade:** Não pode haver dois locais com o mesmo nome e endereço.
   * └── **RN 03 - Exclusão:** Local vinculado a algum evento não pode ser excluído.
   * └── **RN 04:** Qualquer organizador pode cadastrar, e o local fica disponível para todos.
-* **Prioridade:** Alta
-* **Status:** Concluído
-
+---
 ### **ID:** **RF04**
 * **Título:** Cadastro de Eventos
 * **Descrição:** O sistema deve permitir que o organizador crie um Evento informando título, tipo, modalidade, local (ou link, se online), data/hora de início e fim, número de vagas e se é gratuito ou pago (com valor).
@@ -42,9 +53,7 @@
   * └── **RN 05 - Vagas:** Inteiro ≥ 1, e não pode exceder a capacidade do local (presencial).
   * └── **RN 06 - Valor:** Evento gratuito tem valor zero, e evento pago exige valor > 0.
   * └── **RN 07 - Duplicidade:** Não pode haver dois eventos Publicados ou Em andamento no mesmo local com períodos sobrepostos.  
-* **Prioridade:** Alta
-* **Status:** Concluído
-
+---
 ### **ID:** **RF05**
 * **Título:** Ciclo de vida e Publicação do Evento
 * **Descrição:** O organizador publica e cancela eventos, que seguem os status Rascunho → Publicado → Em andamento → Encerrado (ou Cancelado).
@@ -53,16 +62,14 @@
   * └── **RN03:** As transições para Em andamento e Encerrado são automáticas pela data. Cancelado é ação do organizador.
   * └── **RN04:** Evento Publicado só pode ser cancelado, não excluído. Rascunho pode ser excluído.
   * └── **RN05:** Encerrado e Cancelado são somente leitura.
-* **Status:** Concluído
-
+---
 ### **ID:** **RF06**
 * **Título:** Edição de Eventos
 * **Descrição:** O organizador edita dados do evento e de suas atividades conforme o status
   * └── **RN01:** Em Rascunho edita tudo. Em Publicado, as vagas não podem ficar abaixo do número de inscritos.
   * └── **RN02:** O organizador só edita eventos de sua autoria.
   * └── **RN03:** Mudança de data, horário, local ou cancelamento dispara notificação aos inscritos (RF18).
-* **Status:** Concluído
-
+---
 ### **ID:** **RF07**
 * **Título:** Cadastro de Atividades
 * **Descrição:** O organizador cria atividades de um evento informando título, data/hora de início e fim e limite de vagas (opcional).
@@ -71,9 +78,7 @@
   * └── **RN03 - Carga horária:** Calculada (fim − início), não digitada.
   * └── **RN04 - Vagas:** Sem limite informado, a atividade é aberta. Se informado, não pode exceder as vagas do evento.
   * └── **RN05:** A atividade só existe vinculada a um evento. É a entidade fraca do modelo.
-* **Prioridade:** Alta
-* **Status:** Concluído
-
+---
 ### **ID:** **RF08**
 * **Título:** Cadastro de Palestrantes
 * **Descrição:** O organizador cadastra palestrantes informando nome, CPF, e-mail, instituição e área de atuação.
@@ -81,20 +86,20 @@
     * └── **RN 02 - Unicidade:** CPF e e-mail não podem se repetir. Se o CPF já existir, reaproveita o registro.
     * └── **RN 03:** Palestrante é só um registro de dados e não possui conta nem senha.
     * └── **RN 04:** Nome, CPF e e-mail são obrigatórios. Instituição e área são opcionais.
-
+---
 ### **ID:** **RF09**
 * **Título:** Vinculação de Palestrantes
 * **Descrição:** O organizador vincula e desvincula palestrantes às atividades.
     * └── **RN 01 - Permissão:** Só o organizador do evento.
     * └── **RN 02 - Conflito de horário:** Um palestrante não pode ser vinculado a atividades com horários sobrepostos, mesmo de eventos diferentes.
     * └── **RN 03 - Quantidade:** Uma atividade pode ter vários palestrantes, e um palestrante pode estar em várias atividades.
-
+---
 ### **ID:** **RF10**
 * **Título:** Catálogo e Filtragem de Eventos
 * **Descrição:** O participante acessa o catálogo e filtra por tipo, data, local e modalidade.
     * └── **RN 01 - Visibilidade:** Só aparecem eventos Publicados ou Em andamento.
     * └── **RN 02 - Combinação:** Os filtros são cumulativos (E lógico).
-
+---
 ### **ID:** **RF11**
 * **Título:** Inscrição em Eventos
 * **Descrição:** O participante autenticado se inscreve em um evento e, opcionalmente, em atividades dele.
@@ -103,27 +108,27 @@
     * └── **RN 03 - Vagas:** Exige vaga no evento, e atividades com limite exigem vaga na atividade.
     * └── **RN 04 - Conflito:** Não pode se inscrever em atividades com horários sobrepostos.
     * └── **RN 05 - Confirmação:** Ao concluir, registra a inscrição e gera o ingresso (RF13).
-
+---
 ### **ID:** **RF12**
 * **Título:** Cancelamento de Inscrição
 * **Descrição:** O participante consulta e cancela sua inscrição.
     * └── **RN 01:** Só antes do início do evento.
     * └── **RN 02:** Ao cancelar, as vagas voltam. A inscrição fica com status Cancelada (não é apagada).
-
+---
 ### **ID:** **RF13**
 * **Título:** Ingressos
 * **Descrição:** O sistema gera automaticamente um ingresso por inscrição confirmada, com código único, valor e data de emissão.
     * └── **RN 01:** O código é único.
     * └── **RN 02:** Um ingresso por inscrição.
     * └── **RN 03:** O valor é o do evento no momento da inscrição.
-
+---
 ### **ID:** **RF14**
 * **Título:** Registro de Presença
 * **Descrição:** O organizador registra a presença dos inscritos em cada atividade.
     * └── **RN 01:** Só inscritos na atividade (ou no evento, se for aberta).
     * └── **RN 02:** Só durante ou após a atividade.
     * └── **RN 03:** Pode ser corrigido até o evento ser encerrado.
-
+---
 ### **ID:** **RF15**
 * **Título:** Emissão de Certificados
 * **Descrição:** Ao encerrar o evento, o sistema emite certificados em PDF com ID, data de emissão, código de validação, tipo (atividade ou evento) e horas.
@@ -132,18 +137,18 @@
     * └── **RN 03 - Por atividade:** Um certificado por atividade com presença confirmada, com a carga horária dela.
     * └── **RN 04 - Geral:** Um certificado do evento se a presença for ≥ 75% da carga horária das atividades inscritas.
     * └── **RN 05 - Unicidade:** O código de validação é único.
-
+---
 ### **ID:** **RF16**
 * **Título:** Consulta de Certificados
 * **Descrição:** O participante consulta e baixa seus certificados.
     * └── **RN 01:** Só acessa os próprios.
-
+---
 ### **ID:** **RF17**
 * **Título:** Contagem de Horas
 * **Descrição:** O sistema soma a carga horária das atividades com presença registrada.
     * └── **RN 01:** A inscrição sozinha não conta, só presença.
     * └── **RN 02:** O total pode ser filtrado por tipo de evento e período.
-
+---
 ### **ID:** **RF18**
 * **Título:** Notificações
 * **Descrição:** O organizador envia notificações por e-mail aos inscritos sobre mudanças no evento.
@@ -152,11 +157,11 @@
     * └── **RN 03:** Assunto e corpo são obrigatórios.
     * └── **RN 04:** Registra histórico (data/hora, autor, evento, conteúdo).
     * └── **RN 05:** Ao disparar uma notificação, o sistema registra cada inscrito confirmado como destinatário, guardado se ela foi lida e quando.A
-
+---
 ### **ID:** **RF19**
 * **Título:** Lista de Inscritos
 * **Descrição:** O organizador consulta os inscritos do seu evento, podendo filtrar por atividade.
-
+---
 
 ## 2. MER (Modelo Entidade-Relacionamento)
 
@@ -378,7 +383,7 @@ erDiagram
 ## 4. Esquema Relacional
 
 ### Usuário
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | ---|
 | id_usuario | INT | PK | identificador do usuário |
@@ -388,7 +393,7 @@ erDiagram
 | senha_hash | VARCHAR | NOT NULL | |
 
 ### Local
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | ---|
 | id_local | INT | PK | identificador do local |
@@ -397,7 +402,7 @@ erDiagram
 | capacidade | INT | >= 1 |  |
 
 ### Palestrante
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_palestrante | INT | PK | identificador do palestrante |
@@ -410,7 +415,7 @@ erDiagram
 Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 ### Organizador
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_usuario | INT | PK, FK -> Usuario(id_usuario) | especialização de `Usuário` |
@@ -419,7 +424,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | contato | VARCHAR | NOT NULL | |
 
 ### Evento
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_evento | INT | PK | identificador do evento |
@@ -437,7 +442,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 **Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Inscrição` do evento com status `confirmada`, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
 
 ### Notificação
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_notificacao | INT | PK | identificador da notificação |
@@ -446,8 +451,8 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | data_hora_envio | DATETIME | NOT NULL |  |
 | id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico, chave estrangeira para a chave primária de `Evento`, relação **1:N** |
 
-### Atividade - entidade fraca
-
+### Atividade (Entidade Fraca)
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_evento | INT | PK (composta), FK -> Evento(id_evento) | entidade fraca, depende de Evento, relação **1:N** (1 evento pode ter várias atividades) |
@@ -458,7 +463,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | vagas | INT |  | opcional, NULL = atividade aberta |
 
 ### Inscrição
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_inscricao | INT | PK | identificador da inscrição |
@@ -468,7 +473,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | status | VARCHAR | NOT NULL | confirmada ou cancelada |
 
 ### Ingresso
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_inscricao | INT | PK, FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relação **1:1** |
@@ -476,7 +481,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | data_emissao | DATETIME | NOT NULL |  |
 
 ### Certificado
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_certificado | INT | PK | identificador do certificado |
@@ -487,7 +492,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
 
 ### Certificado_Atividade
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_certificado | INT | PK, FK -> Certificado(id_certificado) | só existe para certificados do tipo Atividade |
@@ -495,7 +500,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | numero_atividade | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
 
 ### Ministra
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_palestrante | INT | PK, FK -> Palestrante(id_palestrante) | Identifica o palestrante vinculado à atividade. |
@@ -503,7 +508,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | numero_atividade | INT | PK, FK composta -> Atividade(id_evento, numero_atividade) | Identifica a atividade ministrada. |
 
 ### Notificacao_usuario
-
+---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_usuario | INT | PK, FK composta -> Usuario(id_usuario) | chave estrangeira de Usuario |
@@ -511,10 +516,10 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | lida | INT | NOT NULL |valor 1 caso tenha sido lida e 0 se ainda não foi lida |
 | data_leitura |  DATE |  | armazena a data e hora na hora que foi lida |
 
-## 6. Amostra Mínima de Dados
+## 5. Amostra Mínima de Dados
 
 ### Usuario
-
+---
 | id_usuario | cpf | nome | email | senha_hash |
 | --- | --- | --- | --- | --- |
 | 1 | 52998224725 | Ana Souza | ana.souza@email.com | $2b$10$exemploHashAna |
@@ -529,7 +534,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 
 ### Local
-
+---
 | id_local | nome | endereco | capacidade |
 | --- | --- | --- | --- |
 | 1 | Auditório Central do CCT | Av. Exemplo, 100, Juazeiro do Norte/CE | 200 |
@@ -539,7 +544,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 5 | Praça de Eventos de Barbalha | Praça Fictícia, s/n, Barbalha/CE | 1000 |
 
 ### Palestrante
-
+---
 | id_palestrante | nome | cpf | email | instituicao | area_atuacao |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Marcos Lima | 71309486204 | marcos.lima@ufca.exemplo | UFCA | Banco de Dados |
@@ -549,7 +554,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 5 | Tiago Menezes | 12873405635 | tiago.menezes@techcariri.exemplo | Tech Cariri | Computação em Nuvem |
 
 ### Organizador
-
+---
 | id_usuario | instituicao | cnpj | contato |
 | --- | --- | --- | --- |
 | 1 | Liga Acadêmica de Dados da UFCA | 11222333000181 | (88) 99999-0001 |
@@ -559,7 +564,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 9 | Instituto de Tecnologia do Cariri | 32165498000139 | (88) 99999-0005 |
 
 ### Evento
-
+---
 | id_evento | titulo | tipo | modalidade | link_online | data_inicio | data_fim | vagas | valor | status | id_organizador | id_local |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Semana de Tecnologia UFCA | Acadêmico | Presencial | NULL | 2026-11-10 08:00 | 2026-11-12 18:00 | 100 | 20.00 | Encerrado | 2 | 1 |
@@ -570,7 +575,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 6 | Hackathon do Cariri | Acadêmico | Presencial | NULL | 2026-12-12 09:00 | 2026-12-12 18:00 | 40 | 0.00 | Cancelado | 1 | 4 |
 
 ### Notificacao
-
+---
 | id_notificacao | assunto | corpo | data_hora_envio | id_evento |
 | --- | --- | --- | --- | --- |
 | 1 | Alteração de horário do minicurso | O minicurso de SQL passou a começar às 14h, no mesmo local. | 2026-11-08 10:00 | 1 |
@@ -580,7 +585,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 5 | Cancelamento do Hackathon | O evento foi cancelado. Pedimos desculpas pelo transtorno. | 2026-12-04 10:00 | 6 |
 
 ### Atividade
-
+---
 | id_evento | numero_atividade | titulo | data_hora_inicio | data_hora_fim | vagas |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | Abertura e Palestra Magna | 2026-11-10 09:00 | 2026-11-10 11:00 | NULL (aberta) |
@@ -595,7 +600,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 6 | 1 | Maratona de Programação | 2026-12-12 09:00 | 2026-12-12 18:00 | 40 |
 
 ### Inscricao
-
+---
 | id_inscricao | id_usuario | id_evento | data_inscricao | status |
 | --- | --- | --- | --- | --- |
 | 1 | 1 | 1 | 2026-11-01 | Confirmada |
@@ -610,7 +615,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 10 | 8 | 6 | 2026-11-20 | Confirmada |
 
 ### Ingresso
-
+---
 | id_inscricao | valor | data_emissao |
 | --- | --- | --- |
 | 1 | 20.00 | 2026-11-01 14:32 |
@@ -624,7 +629,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 10 | 0.00 | 2026-11-20 15:00 |
 
 ### Certificado
-
+---
 | id_certificado | data_emissao | codigo_validacao | tipo | horas | id_inscricao |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-11-13 | CERT-7F3A91 | Evento | 9 | 1 |
@@ -639,7 +644,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 10 | 2026-09-19 | CERT-8A4B21 | Atividade | 2 | 9 |
 
 ### Certificado_Atividade
-
+---
 | id_certificado | id_evento | numero_atividade |
 | --- | --- | --- |
 | 2 | 1 | 1 |
@@ -651,7 +656,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 10 | 5 | 1 |
 
 ### Ministra
-
+---
 | id_palestrante | id_evento | numero_atividade |
 | --- | --- | --- |
 | 2 | 1 | 1 |
@@ -666,7 +671,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 5 | 6 | 1 |
 
 ### Notificacao_usuario
-
+---
 | id_usuario | id_notificacao | lida | data_leitura |
 | --- | --- | --- | --- |
 | 1 | 1 | 1 | 2026-11-08 |
@@ -681,7 +686,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | 8 | 5 | 0 | NULL |
 
 
-## 7. Consultas em Linguagem Natural
+## 6. Consultas em Linguagem Natural
 
 | ID | Pergunta | Tabelas envolvidas |
 | --- | --- | --- |
@@ -693,7 +698,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 ### Respostas com a amostra de dados 
 
-#### Q1: Participantes inscritos no evento "Semana de Tecnologia UFCA" (id 1)
+#### **Q1**: Participantes inscritos no evento "Semana de Tecnologia UFCA" (id 1)
 
 | Participante | E-mail | Data da inscrição |
 | --- | --- | --- |
@@ -701,7 +706,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Carla Mendes | carla.mendes@email.com | 2026-11-02 |
 | Diego Ferreira | diego.ferreira@email.com | 2026-11-03 |
 
-#### Q2: Atividades de cada palestrante, com evento e horário
+#### **Q2**: Atividades de cada palestrante, com evento e horário
 
 | Palestrante | Atividade | Evento | Horário |
 | --- | --- | --- | --- |
@@ -716,7 +721,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Tiago Menezes | Roda de Networking | Encontro de Egressos | 2026-10-05, 16:00 às 18:00 |
 | Tiago Menezes | Maratona de Programação | Hackathon do Cariri | 2026-12-12, 09:00 às 18:00 |
 
-#### Q3: Horas com presença registrada da usuária Ana Souza (id 1), por tipo de evento
+#### **Q3**: Horas com presença registrada da usuária Ana Souza (id 1), por tipo de evento
 
 | Tipo de evento | Atividades com presença | Horas |
 | --- | --- | --- |
@@ -725,14 +730,14 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Profissional | Painel de Trajetórias Profissionais (2h) | 2 |
 | **Total** | | **13** |
 
-#### Q4: Certificados do usuário Diego Ferreira (id 4)
+#### **Q4**: Certificados do usuário Diego Ferreira (id 4)
 
 | Tipo | Horas | Evento | Atividade |
 | --- | --- | --- | --- |
 | Atividade | 3 | Semana de Tecnologia UFCA | Mesa-redonda sobre IA |
 | Evento | 3 | Semana de Tecnologia UFCA | Certificado geral do evento |
 
-#### Q5: Notificações do evento "Semana de Tecnologia UFCA" (id 1)
+#### **Q5**: Notificações do evento "Semana de Tecnologia UFCA" (id 1)
 
 | Notificação | Enviada em | Organizador | Destinatários | Já leram |
 | --- | --- | --- | --- | --- |
@@ -740,9 +745,10 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Lembrete de credenciamento | 2026-11-09 09:00 | Bruno Alves | 3 | 1 |
 
 
-## 8. Normalização 
+## 7. Normalização 
 
 ### Primeira Forma Normal (1FN)
+---
 
 **Regra:** todos os atributos devem ser atômicos (um único valor por coluna), sem grupos repetitivos nem colunas multivaloradas, e cada tabela deve ter uma chave primária definida.
 
@@ -762,7 +768,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Notificação | Sim | Atributos atômicos; PK `id_notificacao` |
 
 ### Segunda Forma Normal (2FN)
-
+---
 **Regra:** Atributos não chave devem depender da chave primária como um e não parcialmente
 
 **Verificação da tabela Atividade:**
@@ -775,14 +781,14 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | `vagas` | (`id_evento`, `numero_atividade`) | Não |
 
 ### Terceira Forma Normal (3FN)
-
+---
 **Regra:** Nenhum atributo não chave pode depender de outro atributo não chave. Todo atributo deve depender **somente da chave primária** (Não pode ter Dependências Transitivas).
 
 **Análise:**
 
 | Tabela | Dependência problemática | Por que não se encaixa na 3FN |
 |---|---|---|
-| Atividade | `data_hora_inicio`, `data_hora_fim` → `carga_horaria` | A carga horária é calculada pelos horários, e não pela chave). |
+| Atividade | `data_hora_inicio`, `data_hora_fim` → `carga_horaria` | A carga horária é calculada pelos horários, e não pela chave. |
 | Notificação | `id_evento` → `id_organizador` | Só o organizador do evento envia a notificação (RF18, RN01), então o autor é determinado pelo evento. |
 | Certificado | `id_inscricao` → `id_evento` | A inscrição já pertence a um único evento, então `id_evento` é determinado por `id_inscricao`. |
 | Ingresso | `id_inscricao` → `id_usuario` | A inscrição já pertence a um único usuário. |

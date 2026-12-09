@@ -1,6 +1,17 @@
 # Trabalho Prático 1 - Projeto de Banco de Dados
 
-## eventos-db
+## Sumário
+* [Informações gerais](#informações-gerais)
+* [Integrantes do Grupo](#integrantes-do-grupo)
+* [Tema e Questão de Pesquisa](#tema-e-questão-de-pesquisa)
+* [Contexto e Descrição do Trabalho](#contexto-e-descrição-do-trabalho)
+* [Questão de Pesquisa](#questão-de-pesquisa)
+* [Resumo do Modelo](#resumo-do-modelo)
+* [Objetivos](#objetivos)
+* [Artefatos e Documentação](#artefatos-e-documentação)
+* [Estrutura do Repositório](#estrutura-do-repositório)
+
+## Informações gerais
 
 - **Instituição:** Universidade Federal do Cariri (UFCA)
 - **Centro:** Centro de Ciência e Tecnologia (CCT)
@@ -9,27 +20,23 @@
 - **Professor:** Dr. Rafael Will M. de Araujo
 - **Período Letivo:** 2026.2
 - **Equipe:** Organização - Eventos
----
+
 ## Integrantes do Grupo
-| [Ezequiel Ferreira de Sousa] | [@EzequielFerreira35](https://github.com/EzequielFerreira35) |
+* Ezequiel Ferreira de Sousa | [@EzequielFerreira35](https://github.com/EzequielFerreira35) 
 
-| [Guilherme Zacarias de Andrade] | [@GuilhermeZdA](https://github.com/GuilhermeZdA) |
+* Guilherme Zacarias de Andrade | [@GuilhermeZdA](https://github.com/GuilhermeZdA) 
 
-| [Gustavo Gonçalves Xenofonte] | [@gustavoxenofonte](https://github.com/gustavoxenofonte) |
+* Gustavo Gonçalves Xenofonte | [@gustavoxenofonte](https://github.com/gustavoxenofonte) 
 
-| [Joédson Maia de Melo] | [@joedsonmaia02-spec](https://github.com/joedsonmaia02-spec) |
+* Joédson Maia de Melo | [@joedsonmaia02-spec](https://github.com/joedsonmaia02-spec) 
 
-| [Leonardo Kaio Pires de Mendonça] | [@LeonardoMendonca-130](https://github.com/LeonardoMendonca-130) |
-
----
+* Leonardo Kaio Pires de Mendonça | [@LeonardoMendonca-130](https://github.com/LeonardoMendonca-130) 
 
 ## Tema e Questão de Pesquisa
 
-- **Tema Escolhido:** [16. Organização – Eventos]
-- **Questão de Pesquisa:** *"[ Como um sistema poderia simplificar a organização e o gerenciamento
-de eventos?]"*
-
----
+- **Tema Escolhido:** *16. Organização – Eventos*
+- **Questão de Pesquisa:** *" Como um sistema poderia simplificar a organização e o gerenciamento
+de eventos?"*
 
 ## Contexto e Descrição do Trabalho
 
@@ -54,9 +61,9 @@ O sistema poderia simplificar a organização e o gerenciamento de eventos ao re
 - Comunicação por notificações
 - Gerenciamento de certificados
 
-Para isso, o banco de dado organiza todas essas entidades para que cada informação estruturada possa ser consultada quando necessária.
+Para isso, o banco de dados organiza todas essas entidades para que cada informação estruturada possa ser consultada quando necessária.
 
-### Resumo do Modelo
+## Resumo do Modelo
 
 | Requisito do trabalho | Atendimento no projeto |
 | :--- | :--- |
@@ -65,7 +72,7 @@ Para isso, o banco de dado organiza todas essas entidades para que cada informa�
 | Entidade fraca ou hierarquia | Os dois: `Atividade` é entidade fraca de `Evento`, e `Organizador` é especialização de `Usuário` |
 | Normalização até a 3FN | Documentada em `tp1/modelagem.md` |
 
-### Objetivos
+## Objetivos
 
 - **Objetivo Geral:** Projetar e documentar um banco de dados relacional normalizado capaz de armazenar, organizar e consultar as informações necessárias para responder à questão de pesquisa proposta.
 - **Objetivos Específicos:**
@@ -74,8 +81,6 @@ Para isso, o banco de dado organiza todas essas entidades para que cada informa�
   - Mapear o modelo conceitual para o Esquema Relacional, definindo chaves primárias (PK), chaves estrangeiras (FK) e restrições de integridade;
   - Aplicar o processo de normalização com justificativa formal das Dependências Funcionais (DFs);
   - Validar o modelo por meio de uma amostra de dados e consultas em linguagem natural.
-
----
 
 ## Artefatos e Documentação
 
@@ -89,14 +94,3 @@ A documentação técnica completa, contendo especificação de requisitos, MER,
     ├── README.md
     └── tp1/
         └── modelagem.md
-
----
-
-### Conteúdo de `tp1/modelagem.md`
-1. Especificação dos Requisitos e Modelo Conceitual
-2. MER
-3. DER 
-4. Esquema Relacional
-5. Normalização
-6. Amostra Mínima de Dados
-7. Consultas em Linguagem Natural
