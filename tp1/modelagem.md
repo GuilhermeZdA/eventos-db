@@ -467,14 +467,6 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | data_inscricao | DATE | NOT NULL | |
 | status | VARCHAR | NOT NULL | confirmada ou cancelada |
 
-### Atividade_Palestrante
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_evento | INT | PK (composta), FK composta -> Atividade(id_evento, numero_atividade) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`); identifica a atividade junto com `numero_atividade` |
-| numero_atividade | INT | PK (composta), FK composta -> Atividade(id_evento, numero_atividade) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`); chave parcial da entidade fraca `Atividade` |
-| id_palestrante | INT | PK (composta), FK -> Palestrante(id_palestrante) | parte da chave composta (relacionamento **N:M** de `Atividade` e `Palestrante`) |
-
 ### Ingresso
 
 | Coluna | Tipo | Restrições | Observações |
@@ -520,15 +512,233 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | data_leitura |  DATE |  | armazena a data e hora na hora que foi lida |
 
 ## 6. Amostra Mínima de Dados
+
+### Usuario
+
+| id_usuario | cpf | nome | email | senha_hash |
+| --- | --- | --- | --- | --- |
+| 1 | 52998224725 | Ana Souza | ana.souza@email.com | $2b$10$exemploHashAna |
+| 2 | 11144477735 | Bruno Alves | bruno.alves@email.com | $2b$10$exemploHashBruno |
+| 3 | 39053344705 | Carla Mendes | carla.mendes@email.com | $2b$10$exemploHashCarla |
+| 4 | 93541134780 | Diego Ferreira | diego.ferreira@email.com | $2b$10$exemploHashDiego |
+| 5 | 74528930188 | Elisa Costa | elisa.costa@email.com | $2b$10$exemploHashElisa |
+| 6 | 86120453989 | Felipe Rocha | felipe.rocha@email.com | $2b$10$exemploHashFelipe |
+| 7 | 30794618510 | Gabriela Lima | gabriela.lima@email.com | $2b$10$exemploHashGabriela |
+| 8 | 41865297011 | Henrique Duarte | henrique.duarte@email.com | $2b$10$exemploHashHenrique |
+| 9 | 65287319428 | Isabela Martins | isabela.martins@email.com | $2b$10$exemploHashIsabela |
+
+
+### Local
+
+| id_local | nome | endereco | capacidade |
+| --- | --- | --- | --- |
+| 1 | Auditório Central do CCT | Av. Exemplo, 100, Juazeiro do Norte/CE | 200 |
+| 2 | Teatro Municipal | Rua Modelo, 50, Juazeiro do Norte/CE | 350 |
+| 3 | Centro de Convenções do Cariri | Av. Amostra, 300, Crato/CE | 500 |
+| 4 | Laboratório de Informática 2 | Av. Exemplo, 100, Juazeiro do Norte/CE | 40 |
+| 5 | Praça de Eventos de Barbalha | Praça Fictícia, s/n, Barbalha/CE | 1000 |
+
+### Palestrante
+
+| id_palestrante | nome | cpf | email | instituicao | area_atuacao |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Marcos Lima | 71309486204 | marcos.lima@ufca.exemplo | UFCA | Banco de Dados |
+| 2 | Júlia Nunes | 84629501711 | julia.nunes@uni.exemplo | Universidade Regional | Inteligência Artificial |
+| 3 | Paulo Henrique | 37261840580 | paulo.h@email.com | NULL | Engenharia de Software |
+| 4 | Renata Barros | 59012784379 | renata.barros@cultura.exemplo | Instituto Cultural do Cariri | Produção Cultural |
+| 5 | Tiago Menezes | 12873405635 | tiago.menezes@techcariri.exemplo | Tech Cariri | Computação em Nuvem |
+
+### Organizador
+
+| id_usuario | instituicao | cnpj | contato |
+| --- | --- | --- | --- |
+| 1 | Liga Acadêmica de Dados da UFCA | 11222333000181 | (88) 99999-0001 |
+| 2 | Núcleo de Eventos do CCT | 12345678000195 | (88) 99999-0002 |
+| 5 | Associação Cultural do Cariri | 98765432000198 | (88) 99999-0003 |
+| 7 | Produtora Cariri Eventos | 45678912000155 | (88) 99999-0004 |
+| 9 | Instituto de Tecnologia do Cariri | 32165498000139 | (88) 99999-0005 |
+
+### Evento
+
+| id_evento | titulo | tipo | modalidade | link_online | data_inicio | data_fim | vagas | valor | status | id_organizador | id_local |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Semana de Tecnologia UFCA | Acadêmico | Presencial | NULL | 2026-11-10 08:00 | 2026-11-12 18:00 | 100 | 20.00 | Encerrado | 2 | 1 |
+| 2 | Oficina de Modelagem de Dados | Acadêmico | Online | https://oficina.exemplo/oficina-er | 2026-12-20 19:00 | 2026-12-20 21:00 | 80 | 0.00 | Publicado | 2 | NULL |
+| 3 | Festival Cultural do Cariri | Cultural | Presencial | NULL | 2027-01-15 18:00 | 2027-01-16 23:00 | 300 | 30.00 | Rascunho | 5 | 2 |
+| 4 | Encontro de Egressos | Profissional | Presencial | NULL | 2026-10-05 14:00 | 2026-10-05 18:00 | 150 | 0.00 | Encerrado | 7 | 1 |
+| 5 | Mostra de Cinema Regional | Cultural | Presencial | NULL | 2026-09-18 18:00 | 2026-09-18 22:00 | 200 | 10.00 | Encerrado | 5 | 2 |
+| 6 | Hackathon do Cariri | Acadêmico | Presencial | NULL | 2026-12-12 09:00 | 2026-12-12 18:00 | 40 | 0.00 | Cancelado | 1 | 4 |
+
+### Notificacao
+
+| id_notificacao | assunto | corpo | data_hora_envio | id_evento |
+| --- | --- | --- | --- | --- |
+| 1 | Alteração de horário do minicurso | O minicurso de SQL passou a começar às 14h, no mesmo local. | 2026-11-08 10:00 | 1 |
+| 2 | Lembrete de credenciamento | O credenciamento começa às 8h, no hall do auditório. | 2026-11-09 09:00 | 1 |
+| 3 | Link de acesso à oficina | O link de acesso está disponível na página do evento. | 2026-12-05 09:00 | 2 |
+| 4 | Alteração de horário do debate | O debate com os realizadores começará às 20h. | 2026-09-16 12:00 | 5 |
+| 5 | Cancelamento do Hackathon | O evento foi cancelado. Pedimos desculpas pelo transtorno. | 2026-12-04 10:00 | 6 |
+
+### Atividade
+
+| id_evento | numero_atividade | titulo | data_hora_inicio | data_hora_fim | vagas |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1 | Abertura e Palestra Magna | 2026-11-10 09:00 | 2026-11-10 11:00 | NULL (aberta) |
+| 1 | 2 | Minicurso de SQL | 2026-11-11 14:00 | 2026-11-11 18:00 | 30 |
+| 1 | 3 | Mesa-redonda sobre IA | 2026-11-12 09:00 | 2026-11-12 12:00 | NULL (aberta) |
+| 2 | 1 | Oficina de Modelagem ER | 2026-12-20 19:00 | 2026-12-20 21:00 | 50 |
+| 3 | 1 | Show de Abertura | 2027-01-15 20:00 | 2027-01-15 22:00 | NULL (aberta) |
+| 4 | 1 | Painel de Trajetórias Profissionais | 2026-10-05 14:00 | 2026-10-05 16:00 | NULL (aberta) |
+| 4 | 2 | Roda de Networking | 2026-10-05 16:00 | 2026-10-05 18:00 | 60 |
+| 5 | 1 | Sessão de Curtas Regionais | 2026-09-18 18:00 | 2026-09-18 20:00 | NULL (aberta) |
+| 5 | 2 | Debate com Realizadores | 2026-09-18 20:00 | 2026-09-18 22:00 | 100 |
+| 6 | 1 | Maratona de Programação | 2026-12-12 09:00 | 2026-12-12 18:00 | 40 |
+
+### Inscricao
+
+| id_inscricao | id_usuario | id_evento | data_inscricao | status |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 1 | 2026-11-01 | Confirmada |
+| 2 | 3 | 1 | 2026-11-02 | Confirmada |
+| 3 | 4 | 1 | 2026-11-03 | Confirmada |
+| 4 | 6 | 1 | 2026-11-04 | Cancelada |
+| 5 | 1 | 2 | 2026-12-01 | Confirmada |
+| 6 | 3 | 2 | 2026-12-02 | Confirmada |
+| 7 | 1 | 4 | 2026-09-28 | Confirmada |
+| 8 | 4 | 4 | 2026-09-29 | Confirmada |
+| 9 | 1 | 5 | 2026-09-10 | Confirmada |
+| 10 | 8 | 6 | 2026-11-20 | Confirmada |
+
+### Ingresso
+
+| id_inscricao | valor | data_emissao |
+| --- | --- | --- |
+| 1 | 20.00 | 2026-11-01 14:32 |
+| 2 | 20.00 | 2026-11-02 09:15 |
+| 3 | 20.00 | 2026-11-03 16:40 |
+| 5 | 0.00 | 2026-12-01 10:05 |
+| 6 | 0.00 | 2026-12-02 11:20 |
+| 7 | 0.00 | 2026-09-28 08:50 |
+| 8 | 0.00 | 2026-09-29 13:10 |
+| 9 | 10.00 | 2026-09-10 19:30 |
+| 10 | 0.00 | 2026-11-20 15:00 |
+
+### Certificado
+
+| id_certificado | data_emissao | codigo_validacao | tipo | horas | id_inscricao |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2026-11-13 | CERT-7F3A91 | Evento | 9 | 1 |
+| 2 | 2026-11-13 | CERT-2B8D40 | Atividade | 2 | 1 |
+| 3 | 2026-11-13 | CERT-9C1E55 | Atividade | 4 | 1 |
+| 4 | 2026-11-13 | CERT-4A6F72 | Atividade | 3 | 1 |
+| 5 | 2026-11-13 | CERT-E83B19 | Atividade | 2 | 2 |
+| 6 | 2026-11-13 | CERT-5D0C86 | Atividade | 3 | 3 |
+| 7 | 2026-11-13 | CERT-1F9A37 | Evento | 3 | 3 |
+| 8 | 2026-10-06 | CERT-B62E04 | Atividade | 2 | 7 |
+| 9 | 2026-10-06 | CERT-3C7D58 | Evento | 2 | 7 |
+| 10 | 2026-09-19 | CERT-8A4B21 | Atividade | 2 | 9 |
+
+### Certificado_Atividade
+
+| id_certificado | id_evento | numero_atividade |
+| --- | --- | --- |
+| 2 | 1 | 1 |
+| 3 | 1 | 2 |
+| 4 | 1 | 3 |
+| 5 | 1 | 1 |
+| 6 | 1 | 3 |
+| 8 | 4 | 1 |
+| 10 | 5 | 1 |
+
+### Ministra
+
+| id_palestrante | id_evento | numero_atividade |
+| --- | --- | --- |
+| 2 | 1 | 1 |
+| 1 | 1 | 2 |
+| 2 | 1 | 3 |
+| 3 | 1 | 3 |
+| 1 | 2 | 1 |
+| 3 | 4 | 1 |
+| 5 | 4 | 2 |
+| 4 | 5 | 1 |
+| 4 | 5 | 2 |
+| 5 | 6 | 1 |
+
+### Notificacao_usuario
+
+| id_usuario | id_notificacao | lida | data_leitura |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 | 2026-11-08 |
+| 3 | 1 | 0 | NULL |
+| 4 | 1 | 1 | 2026-11-08 |
+| 1 | 2 | 1 | 2026-11-09 |
+| 3 | 2 | 0 | NULL |
+| 4 | 2 | 0 | NULL |
+| 1 | 3 | 1 | 2026-12-05 |
+| 3 | 3 | 0 | NULL |
+| 1 | 4 | 1 | 2026-09-16 |
+| 8 | 5 | 0 | NULL |
+
+
 ## 7. Consultas em Linguagem Natural
 
 | ID | Pergunta | Tabelas envolvidas |
 | --- | --- | --- |
 | Q1 | Quais participantes estão inscritos em um determinado evento? | `usuario`, `inscricao`, `evento` |
-| Q2 | Quais atividades cada palestrante ministra, e em qual evento e horário elas ocorrem? | `palestrante`, `atividade_palestrante`, `atividade`, `evento` |
+| Q2 | Quais atividades cada palestrante ministra, e em qual evento e horário elas ocorrem? | `palestrante`, `ministra`, `atividade`, `evento` |
 | Q3 | Quantas horas de atividades um usuário acumulou com presença registrada, separadas por tipo de evento? | `usuario`, `inscricao`, `atividade`, `evento` |
 | Q4 | Quais certificados um determinado usuário recebeu, com o tipo, as horas e o evento correspondente? | `certificado`, `certificado_atividade`, `inscricao`, `evento`, `atividade` |
 | Q5 | Quais notificações foram enviadas sobre um determinado evento, por qual organizador, e quantos destinatários já as leram? | `notificacao`, `organizador`, `notificacao_usuario` |
+
+### Respostas com a amostra de dados 
+
+#### Q1: Participantes inscritos no evento "Semana de Tecnologia UFCA" (id 1)
+
+| Participante | E-mail | Data da inscrição |
+| --- | --- | --- |
+| Ana Souza | ana.souza@email.com | 2026-11-01 |
+| Carla Mendes | carla.mendes@email.com | 2026-11-02 |
+| Diego Ferreira | diego.ferreira@email.com | 2026-11-03 |
+
+#### Q2: Atividades de cada palestrante, com evento e horário
+
+| Palestrante | Atividade | Evento | Horário |
+| --- | --- | --- | --- |
+| Júlia Nunes | Abertura e Palestra Magna | Semana de Tecnologia UFCA | 2026-11-10, 09:00 às 11:00 |
+| Júlia Nunes | Mesa-redonda sobre IA | Semana de Tecnologia UFCA | 2026-11-12, 09:00 às 12:00 |
+| Marcos Lima | Minicurso de SQL | Semana de Tecnologia UFCA | 2026-11-11, 14:00 às 18:00 |
+| Marcos Lima | Oficina de Modelagem ER | Oficina de Modelagem de Dados | 2026-12-20, 19:00 às 21:00 |
+| Paulo Henrique | Painel de Trajetórias Profissionais | Encontro de Egressos | 2026-10-05, 14:00 às 16:00 |
+| Paulo Henrique | Mesa-redonda sobre IA | Semana de Tecnologia UFCA | 2026-11-12, 09:00 às 12:00 |
+| Renata Barros | Sessão de Curtas Regionais | Mostra de Cinema Regional | 2026-09-18, 18:00 às 20:00 |
+| Renata Barros | Debate com Realizadores | Mostra de Cinema Regional | 2026-09-18, 20:00 às 22:00 |
+| Tiago Menezes | Roda de Networking | Encontro de Egressos | 2026-10-05, 16:00 às 18:00 |
+| Tiago Menezes | Maratona de Programação | Hackathon do Cariri | 2026-12-12, 09:00 às 18:00 |
+
+#### Q3: Horas com presença registrada da usuária Ana Souza (id 1), por tipo de evento
+
+| Tipo de evento | Atividades com presença | Horas |
+| --- | --- | --- |
+| Acadêmico | Abertura e Palestra Magna (2h), Minicurso de SQL (4h), Mesa-redonda sobre IA (3h) | 9 |
+| Cultural | Sessão de Curtas Regionais (2h) | 2 |
+| Profissional | Painel de Trajetórias Profissionais (2h) | 2 |
+| **Total** | | **13** |
+
+#### Q4: Certificados do usuário Diego Ferreira (id 4)
+
+| Tipo | Horas | Evento | Atividade |
+| --- | --- | --- | --- |
+| Atividade | 3 | Semana de Tecnologia UFCA | Mesa-redonda sobre IA |
+| Evento | 3 | Semana de Tecnologia UFCA | Certificado geral do evento |
+
+#### Q5: Notificações do evento "Semana de Tecnologia UFCA" (id 1)
+
+| Notificação | Enviada em | Organizador | Destinatários | Já leram |
+| --- | --- | --- | --- | --- |
+| Alteração de horário do minicurso | 2026-11-08 10:00 | Bruno Alves | 3 | 2 |
+| Lembrete de credenciamento | 2026-11-09 09:00 | Bruno Alves | 3 | 1 |
+
 
 ## 8. Normalização 
 
