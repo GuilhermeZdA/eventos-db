@@ -166,14 +166,14 @@
 | --- | --- | --- | --- |
 | Usuário | id_usuario, cpf, nome, email, senha_hash | id_usuario | cpf e email devem ser `únicos` |
 | Organizador | id_usuario, instituicao, cnpj, contato | id_usuario | é uma especialização de Usuário, `id_usuario` é chave estrangeira para `Usuario`. `cnpj` é único |
-| Local | id_local, nome, endereco, capacidade | id_local | `nome` + `enderco` são único. `capacidade` >= 1 |
+| Local | id_local, nome, endereco, capacidade | id_local | `nome` + `endereco` são únicos. `capacidade` >= 1 |
 | Evento | id_evento, titulo, tipo, modalidade, link_online, data_inicio, data_fim, vagas, valor, status, id_organizador, id_local | id_evento | `tipo`: Cultural, Acadêmico ou Profissional. `modalidade`: Presencial ou Online. `status`: Rascunho, Publicado, Em andamento, Encerrado ou Cancelado. `id_local` é obrigatório se presencial e `link_online` se online. `valor` = 0 se gratuito. |
 | Atividade (entidade fraca) |numero_atividade, titulo, data_hora_inicio, data_hora_fim, vagas, id_evento | id_evento + numero_atividade | Depende de Evento. `numero_atividade` é a chave parcial. `id_evento` é chave estrangeira para `Evento`. `vagas` é opcional (NULL = atividade aberta)|
 | Palestrante | id_palestrante, nome, cpf, email, instituicao, area_atuacao | id_palestrante | `cpf` e `email` devem ser `únicos`. Entidade independente de Usuário, pois palestrante não precisa de login |
-| Inscrição | id_inscricao, data_inscricao, status, id_usuario, id_evento| id_inscricao |Une Usuário e Evento. `status`: Confirmada ou Cancelada. O par (`id_usuario, id_evento`) é único. |
-| Ingresso | codigo, valor, data_emissao, id_usuario | codigo  | `codigo` é único. `id_inscricao` é FK única, então um ingresso por inscrição. |
-| Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas, id_inscricao, id_evento, numero_atividade | id_certificado | `codigo_validacao` deve ser `único`. Atividade ou Evento. `numero_atividade` é NULL no certificado geral. |
-| Notificacao | iid_notificacao, assunto, corpo, data_hora_envio, id_organizador, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. `id_organizador` é o autor. Serve como histórico|
+| Inscrição | id_inscricao, data_inscricao, status, id_evento, id_usuario | id_inscricao |Une Usuário e Evento. `status`: Confirmada ou Cancelada. O par (`id_usuario, id_evento`) é único. |
+| Ingresso | codigo, valor, data_emissao, id_inscricao | codigo  | `codigo` é único. `id_inscricao` é FK única, então um ingresso por inscrição. |
+| Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas, id_inscricao | id_certificado | `codigo_validacao` deve ser `único`. Atividade ou Evento. "O evento é obtido pela inscrição". |
+| Notificacao | id_notificacao, assunto, corpo, data_hora_envio, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. "O autor é o organizador do evento".. Serve como histórico|
 
 ### 2.2 - Relacionamentos
 
@@ -182,11 +182,11 @@
 | Usuário | Evento | N:N | Resolvido pela entidade Inscrição, que tem data e status. Um usuário não se inscreve duas vezes no mesmo evento. |
 | Organizador | Usuário | É um | Sobreposta e parcial: um usuário pode ser participante e organizador. Nem todo usuário é organizador. |
 | Inscrição | Atividade | N:N |	Atributo: presenca (booleano). É a base das horas e dos certificados. Opcional: o participante pode não escolher atividades. |
-| Palestrante | Atividade | N:N | Atributo do relacionamento: `data_vinculacao`. Um palestrante ministra várias atividades e uma atividade pode ter vários palestrantes. Um palestrante não pode ter duas atividades com horários sobrepostos|
+| Palestrante | Atividade | N:N | Um palestrante ministra várias atividades e uma atividade pode ter vários palestrantes. Um palestrante não pode ter duas atividades com horários sobrepostos|
 | Organizador | Evento | 1:N | Um organizador pode criar vários eventos |
 | Local | Evento | 1:N | 	Opcional no lado do evento (eventos online não têm local). |
 | Evento | Atividade | 1:N | Um evento tem várias atividades. A atividade só existe se vinculada a um evento |
-| Inscrição | Ingresso | 1:1 | 	Um ingresso por inscrição confirmada. |
+| Inscrição | Ingresso | 1:1 |  Uma inscrição é confirmado. |
 | Inscrição | Certificado | 1:N | Vários por inscrição: um geral e um por atividade concluída. |
 | Atividade | Certificado | 1:N | Só no certificado do tipo Atividade. |
 | Organizador | Notificacao | 1:N | Um organizador redige e envia várias notificações |
@@ -250,10 +250,6 @@ flowchart LR
     INS ---|1| DAR
     DAR -->|N| CER
 
-    ATI ---|1| CTF
-    CTF -->|N| CER
-
-    ORG ---|1| ENV
     EVE ---|1| ENV
     ENV -->|N| NOT
 
@@ -354,8 +350,6 @@ erDiagram
         string tipo
         decimal horas
         int id_inscricao FK
-        int id_evento FK
-        int numero_atividade FK
     }
 
     NOTIFICACAO {
@@ -363,7 +357,6 @@ erDiagram
         string assunto
         string corpo
         datetime data_hora_envio
-        int id_organizador FK
         int id_evento FK
     }
 
@@ -377,9 +370,8 @@ erDiagram
     PALESTRANTE }o--o{ ATIVIDADE : "ministra"
     INSCRICAO ||--o| INGRESSO : "gera"
     INSCRICAO ||--o{ CERTIFICADO : "dá direito a"
-    ATIVIDADE |o--o{ CERTIFICADO : "certifica"
-    ORGANIZADOR ||--o{ NOTIFICACAO : "envia"
-    EVENTO ||--o{ NOTIFICACAO : "refere-se a"
+    CERTIFICADO ||--o| CERTIFICADO_ATIVIDADE : "detalhado em"
+    ATIVIDADE ||--o{ CERTIFICADO_ATIVIDADE : "certifica"
     USUARIO }o--o{ NOTIFICACAO : "recebe"
 ```
 
@@ -452,7 +444,6 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | assunto | VARCHAR | NOT NULL | obrigatório |
 | corpo | TEXT | NOT NULL | obrigatório |
 | data_hora_envio | DATETIME | NOT NULL |  |
-| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | autor da notificação, chave estrangeira para a chave primária de `Organizador`, relação **1:N** |
 | id_evento | INT | FK -> Evento(id_evento), NOT NULL | serve como histórico, chave estrangeira para a chave primária de `Evento`, relação **1:N** |
 
 ### Atividade - entidade fraca
@@ -464,8 +455,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | titulo | VARCHAR | NOT NULL |  |
 | data_hora_inicio | DATETIME | NOT NULL |  |
 | data_hora_fim | DATETIME | NOT NULL | deve ser maior que `data_hora_inicio` |
-| id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N** |
-| carga_horaria | INT | NOT NULL | em horas |
+| vagas | INT |  | opcional, NULL = atividade aberta |
 
 ### Inscrição
 
@@ -503,15 +493,14 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
 | horas | INT | NOT NULL | carga horária certificada |
 | id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | chave estrangeira apontando para a chave primária de `Inscrição`, relação **1:N** |
-| id_evento | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
-| numero_atividade | INT | FK composta -> Atividade(id_evento, numero_atividade), NOT NULL | chave estrangeira apontando para a chave primária (que é composta) de `Atividade`, relação **1:N** |
 
-### Ministra
+### Certificado_Atividade
+
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_palestrante | INT | PK, FK composta -> Palestrante(id_palestrante) | chave estrangeira de Palesstrante |
-| id_evento | INT | PK, FK composta -> Evento(id_evento) | chave estrangeira do Evento |
-
+| id_certificado | INT | PK, FK -> Certificado(id_certificado) | só existe para certificados do tipo Atividade |
+| id_evento | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
+| numero_atividade | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
 
 ### Notificacao_usuario
 | Coluna | Tipo | Restrições | Observações |
@@ -521,24 +510,16 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | lida | INT | NOT NULL |valor 1 caso tenha sido lida e 0 se ainda não foi lida |
 | data_leitura |  DATE |  | armazena a data e hora na hora que foi lida |
 
-### Participa
-
-| Coluna | Tipo | Restrições | Observações |
-| --- | --- | --- | --- |
-| id_usuario | INT | PK, FK composta -> Usuario(id_usuario) | chave estrangeira de Usuario |
-| id_evento | INT | PK, FK composta -> Evento(id_evento) | chave estrangeira de Evento |
-
-
 ## 6. Amostra Mínima de Dados
 ## 7. Consultas em Linguagem Natural
 
 | ID | Pergunta | Tabelas envolvidas |
 | --- | --- | --- |
 | Q1 | Quais participantes estão inscritos em um determinado evento? | `usuario`, `inscricao`, `evento` |
-| Q2 | Quais atividades cada palestrante ministra, e em qual evento e horário elas ocorrem? | `palestrante`, `atividade`, `evento` |
+| Q2 | Quais atividades cada palestrante ministra, e em qual evento e horário elas ocorrem? | `palestrante`, `atividade_palestrante`, `atividade`, `evento` |
 | Q3 | Quantas horas de atividades um usuário acumulou com presença registrada, separadas por tipo de evento? | `usuario`, `inscricao`, `atividade`, `evento` |
-| Q4 | Quais certificados um determinado usuário recebeu, com o tipo, as horas e o evento correspondente? | `certificado`, `inscricao`, `evento`, `atividade` |
-| Q5 | Quais notificações foram enviadas sobre um determinado evento, por qual organizador, e quantos destinatários já as leram? | `notificacao`, `organizador`, `usuario`, `evento` |
+| Q4 | Quais certificados um determinado usuário recebeu, com o tipo, as horas e o evento correspondente? | `certificado`, `certificado_atividade`, `inscricao`, `evento`, `atividade` |
+| Q5 | Quais notificações foram enviadas sobre um determinado evento, por qual organizador, e quantos destinatários já as leram? | `notificacao`, `organizador`, `notificacao_usuario` |
 
 ## 8. Normalização 
 
@@ -573,3 +554,44 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | `data_hora_inicio` | (`id_evento`, `numero_atividade`) | Não |
 | `data_hora_fim` | (`id_evento`, `numero_atividade`) | Não |
 | `vagas` | (`id_evento`, `numero_atividade`) | Não |
+
+### Terceira Forma Normal (3FN)
+
+**Regra:** Nenhum atributo não chave pode depender de outro atributo não chave. Todo atributo deve depender **somente da chave primária** (Não pode ter Dependências Transitivas).
+
+**Análise:**
+
+| Tabela | Dependência problemática | Por que não se encaixa na 3FN |
+|---|---|---|
+| Atividade | `data_hora_inicio`, `data_hora_fim` → `carga_horaria` | A carga horária é calculada pelos horários, e não pela chave). |
+| Notificação | `id_evento` → `id_organizador` | Só o organizador do evento envia a notificação (RF18, RN01), então o autor é determinado pelo evento. |
+| Certificado | `id_inscricao` → `id_evento` | A inscrição já pertence a um único evento, então `id_evento` é determinado por `id_inscricao`. |
+| Ingresso | `id_inscricao` → `id_usuario` | A inscrição já pertence a um único usuário. |
+
+**Tabela Corrigida:**
+
+| Tabela | Correção |
+|---|---|
+| Atividade | Remoção de `carga_horaria`, que passa a ser **atributo derivado** (`data_hora_fim − data_hora_inicio`) |
+| Notificação | Remoção de `id_organizador`. O autor é obtido por `Notificacao → Evento → Organizador`. |
+| Certificado | Remoção de `id_evento` e `numero_atividade`. O evento é obtido pela inscrição, e os dados da atividade passam para a nova tabela `Certificado_Atividade`. |
+| Ingresso | Remoção de `id_usuario`. O usuário é obtido pela inscrição. |
+
+**Certificado (após a correção):**
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_certificado | INT | PK | |
+| data_emissao | DATE | NOT NULL | |
+| codigo_validacao | VARCHAR | UK, NOT NULL | |
+| tipo | VARCHAR | NOT NULL | Atividade ou Evento |
+| horas | INT | NOT NULL | |
+| id_inscricao | INT | FK -> Inscricao(id_inscricao), NOT NULL | o evento é obtido pela inscrição |
+
+**Certificado_Atividade (Criação de nova Tabela):**
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_certificado | INT | PK, FK -> Certificado(id_certificado) | existe apenas para certificados do tipo Atividade |
+| id_evento | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
+| numero_atividade | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
