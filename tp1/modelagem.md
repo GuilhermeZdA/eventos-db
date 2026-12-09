@@ -178,6 +178,7 @@
 | Inscrição | id_inscricao, data_inscricao, status, id_evento, id_usuario | id_inscricao |Une Usuário e Evento. `status`: Confirmada ou Cancelada. O par (`id_usuario, id_evento`) é único. |
 | Ingresso | codigo, valor, data_emissao, id_inscricao | codigo  | `codigo` é único. `id_inscricao` é FK única, então um ingresso por inscrição. |
 | Certificado | id_certificado, data_emissao, codigo_validacao, tipo, horas, id_inscricao | id_certificado | `codigo_validacao` deve ser `único`. Atividade ou Evento. "O evento é obtido pela inscrição". |
+| Certificado_Atividade | id_certificado, id_evento, numero_atividade | id_certificado | Detalha o certificado do tipo Atividade. `id_certificado` é FK para `Certificado`, e (`id_evento`, `numero_atividade`) é FK composta para `Atividade`. |
 | Notificacao | id_notificacao, assunto, corpo, data_hora_envio, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. "O autor é o organizador do evento".. Serve como histórico|
 
 ### 2.2 - Relacionamentos
@@ -193,9 +194,9 @@
 | Evento | Atividade | 1:N | Um evento tem várias atividades. A atividade só existe se vinculada a um evento |
 | Inscrição | Ingresso | 1:1 |  Uma inscrição é confirmado. |
 | Inscrição | Certificado | 1:N | Vários por inscrição: um geral e um por atividade concluída. |
-| Atividade | Certificado | 1:N | Só no certificado do tipo Atividade. |
-| Organizador | Notificacao | 1:N | Um organizador redige e envia várias notificações |
-| Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento |
+| Certificado | Certificado_Atividade | 1:1 | Só existe para certificados do tipo Atividade. |
+| Atividade | Certificado_Atividade | 1:N | Uma atividade pode ter vários certificados, um por inscrito com presença. |
+| Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento.  O autor é o organizador do evento. |
 | Usuário | Notificacao | N:N | Atributos: lida `(booleano)` e `data_leitura`. Registra quem recebeu cada notificação no momento do envio. Os destinatários são os usuários com inscrição confirmada no evento naquele instante. |
 
 ### 2.3 MER simplificado (Modelo conceitual)
@@ -361,6 +362,12 @@ erDiagram
         int id_inscricao FK
     }
 
+    CERTIFICADO_ATIVIDADE {
+        int id_certificado PK, FK
+        int id_evento FK
+        int numero_atividade FK
+    }
+
     NOTIFICACAO {
         int id_notificacao PK
         string assunto
@@ -439,17 +446,18 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | --- | --- | --- | --- |
 | id_evento | INT | PK | identificador do evento |
 | titulo | VARCHAR | NOT NULL |  |
-| tipo | VARCHAR | NOT NULL | os tipos são pré-definidos |
-| modalidade | VARCHAR | NOT NULL | valores pré-definidos (ex.: presencial, online, híbrido) |
-| link_online | VARCHAR |  | opcional, usado em eventos online ou híbridos |
+| tipo | VARCHAR | NOT NULL | Cultural, Acadêmico ou Profissional |
+| modalidade | VARCHAR | NOT NULL | Presencial ou Online |
+| link_online | VARCHAR |  | obrigatório se Online, NULL se Presencial |
 | data_inicio | DATETIME | NOT NULL |  |
-| data_fim | DATETIME | NOT NULL | deve ser maior ou igual a `data_inicio` |
-| vagas | INT | NOT NULL | deve ser maior que 0 |
-| valor | DECIMAL | NOT NULL | deve ser maior ou igual a 0 (0 para eventos gratuitos) |
-| status | VARCHAR | NOT NULL | valores pré-definidos (ex.: aberto, encerrado, cancelado) |
-| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | chave estrangeira que é chave primária de `Organizador`, relação **1:N** |
-| id_local | INT | FK -> Local(id_local) | chave estrangeira que é chave primária de `Local`, relação **1:N**; pode ser NULL em eventos online |
-**Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Inscrição` do evento com status `confirmada`, e `vagas_disponiveis` = `vagas_totais` - `numero_inscritos`.
+| data_fim | DATETIME | NOT NULL | deve ser posterior a `data_inicio` |
+| vagas | INT | NOT NULL | deve ser maior ou igual a 1 |
+| valor | DECIMAL | NOT NULL | 0 para eventos gratuitos, maior que 0 para pagos |
+| status | VARCHAR | NOT NULL | Rascunho, Publicado, Em andamento, Encerrado ou Cancelado |
+| id_organizador | INT | FK -> Organizador(id_usuario), NOT NULL | relação **1:N** |
+| id_local | INT | FK -> Local(id_local) | obrigatório se Presencial, NULL se Online. Relação **1:N** |
+
+**Atributos derivados (não armazenados):** `numero_inscritos` é a quantidade de `Inscrição` do evento com status `Confirmada`, e `vagas_disponiveis` = `vagas` - `numero_inscritos`.
 
 ### Notificação
 ---
@@ -482,13 +490,24 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | data_inscricao | DATE | NOT NULL | |
 | status | VARCHAR | NOT NULL | confirmada ou cancelada |
 
+
 ### Ingresso
 ---
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
-| id_inscricao | INT | PK, FK -> Inscricao(id_inscricao) | um ingresso por inscrição, relação **1:1** |
+| codigo | VARCHAR | PK | código único do ingresso |
+| id_inscricao | INT | FK -> Inscricao(id_inscricao), UK, NOT NULL | um ingresso por inscrição, relação **1:1** |
 | valor | DECIMAL | NOT NULL | se o evento for gratuito o valor é 0 |
 | data_emissao | DATETIME | NOT NULL |  |
+
+### Inscricao_Atividade
+---
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_inscricao | INT | PK, FK -> Inscricao(id_inscricao) | inscrição do participante |
+| id_evento | INT | PK, FK composta -> Atividade(id_evento, numero_atividade) | evento da atividade, deve ser o mesmo da inscrição |
+| numero_atividade | INT | PK, FK composta -> Atividade(id_evento, numero_atividade) | atividade escolhida |
+| presenca | BOOLEAN | NOT NULL, DEFAULT 0 | 1 se esteve presente, 0 se não. Base das horas e dos certificados |
 
 ### Certificado
 ---
@@ -627,17 +646,32 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 
 ### Ingresso
 ---
-| id_inscricao | valor | data_emissao |
-| --- | --- | --- |
-| 1 | 20.00 | 2026-11-01 14:32 |
-| 2 | 20.00 | 2026-11-02 09:15 |
-| 3 | 20.00 | 2026-11-03 16:40 |
-| 5 | 0.00 | 2026-12-01 10:05 |
-| 6 | 0.00 | 2026-12-02 11:20 |
-| 7 | 0.00 | 2026-09-28 08:50 |
-| 8 | 0.00 | 2026-09-29 13:10 |
-| 9 | 10.00 | 2026-09-10 19:30 |
-| 10 | 0.00 | 2026-11-20 15:00 |
+| codigo | id_inscricao | valor | data_emissao |
+| --- | --- | --- | --- |
+| ING-0001 | 1 | 20.00 | 2026-11-01 14:32 |
+| ING-0002 | 2 | 20.00 | 2026-11-02 09:15 |
+| ING-0003 | 3 | 20.00 | 2026-11-03 16:40 |
+| ING-0004 | 5 | 0.00 | 2026-12-01 10:05 |
+| ING-0005 | 6 | 0.00 | 2026-12-02 11:20 |
+| ING-0006 | 7 | 0.00 | 2026-09-28 08:50 |
+| ING-0007 | 8 | 0.00 | 2026-09-29 13:10 |
+| ING-0008 | 9 | 10.00 | 2026-09-10 19:30 |
+| ING-0009 | 10 | 0.00 | 2026-11-20 15:00 |
+
+### Inscricao_Atividade
+---
+| id_inscricao | id_evento | numero_atividade | presenca |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 | 1 |
+| 1 | 1 | 2 | 1 |
+| 1 | 1 | 3 | 1 |
+| 2 | 1 | 1 | 1 |
+| 2 | 1 | 2 | 0 |
+| 3 | 1 | 3 | 1 |
+| 5 | 2 | 1 | 0 |
+| 7 | 4 | 1 | 1 |
+| 9 | 5 | 1 | 1 |
+| 9 | 5 | 2 | 0 |
 
 ### Certificado
 ---
@@ -703,7 +737,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | --- | --- | --- |
 | Q1 | Quais participantes estão inscritos em um determinado evento? | `usuario`, `inscricao`, `evento` |
 | Q2 | Quais atividades cada palestrante ministra, e em qual evento e horário elas ocorrem? | `palestrante`, `ministra`, `atividade`, `evento` |
-| Q3 | Quantas horas de atividades um usuário acumulou com presença registrada, separadas por tipo de evento? | `usuario`, `inscricao`, `atividade`, `evento` |
+| Q3 | Quantas horas de atividades um usuário acumulou com presença registrada, separadas por tipo de evento? | `usuario`, `inscricao`, `inscricao_atividade`, `atividade`, `evento` |
 | Q4 | Quais certificados um determinado usuário recebeu, com o tipo, as horas e o evento correspondente? | `certificado`, `certificado_atividade`, `inscricao`, `evento`, `atividade` |
 | Q5 | Quais notificações foram enviadas sobre um determinado evento, por qual organizador, e quantos destinatários já as leram? | `notificacao`, `organizador`, `notificacao_usuario` |
 
@@ -774,7 +808,7 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | Atividade | Sim | Atributos atômicos; PK composta |
 | Palestrante | Sim | Atributos atômicos; PK `id_palestrante` |
 | Inscrição | Sim | Atributos atômicos; PK `id_inscricao` |
-| Ingresso | Sim | Atributos atômicos; PK `codigo` |
+| Ingresso | Sim | Atributos atômicos; PK `codigo`, com `id_inscricao` como FK única || Inscricao_Atividade | Sim | Atributos atômicos; PK composta (`id_inscricao`, `id_evento`, `numero_atividade`) |
 | Certificado | Sim | Atributos atômicos; PK `id_certificado` |
 | Notificação | Sim | Atributos atômicos; PK `id_notificacao` |
 
