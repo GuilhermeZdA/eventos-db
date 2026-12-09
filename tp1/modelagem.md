@@ -13,7 +13,7 @@
 * [**5.** Amostra Mínima de Dados](#5-amostra-mínima-de-dados)
 * [**6.** Consultas em Linguagem Natural](#6-consultas-em-linguagem-natural)
 * [**7.** Normalização](#7-normalização)
-
+    * [**7.1.** Tabela Problema](#71-tabela-problema)
 ---
 
 ## 1. Especificação dos Requisitos e Modelo Conceitual
@@ -165,7 +165,7 @@
 
 ## 2. MER (Modelo Entidade-Relacionamento)
 
-### 2.1 - Entidades
+### 2.1. - Entidades
 
 | Entidade | Atributos | Chave primária | Observações |
 | --- | --- | --- | --- |
@@ -181,7 +181,7 @@
 | Certificado_Atividade | id_certificado, id_evento, numero_atividade | id_certificado | Detalha o certificado do tipo Atividade. `id_certificado` é FK para `Certificado`, e (`id_evento`, `numero_atividade`) é FK composta para `Atividade`. |
 | Notificacao | id_notificacao, assunto, corpo, data_hora_envio, id_evento | id_notificacao | `assunto` e `corpo` obrigatórios. "O autor é o organizador do evento".. Serve como histórico|
 
-### 2.2 - Relacionamentos
+### 2.2. - Relacionamentos
 
 | Entidade 1 | Entidade 2 | Relacionamento | Observações |
 | --- | --- | --- | --- |
@@ -199,7 +199,7 @@
 | Evento | Notificacao | 1:N | Cada notificação refere-se a um único evento. Os destinatários são os usuários com ingresso confirmado no evento.  O autor é o organizador do evento. |
 | Usuário | Notificacao | N:N | Atributos: lida `(booleano)` e `data_leitura`. Registra quem recebeu cada notificação no momento do envio. Os destinatários são os usuários com inscrição confirmada no evento naquele instante. |
 
-### 2.3 MER simplificado (Modelo conceitual)
+### 2.3. MER simplificado (Modelo conceitual)
 
 ```mermaid
 flowchart LR
@@ -865,3 +865,85 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | id_certificado | INT | PK, FK -> Certificado(id_certificado) | existe apenas para certificados do tipo Atividade |
 | id_evento | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
 | numero_atividade | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
+
+## 7.1. Tabela Problema
+
+**PROGRAMACAO**
+
+| id_evento | titulo_evento | id_organizador | nome_organizador | numero_atividade | titulo_atividade | data_hora_inicio | palestrantes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Semana de Tecnologia UFCA | 2 | Bruno Alves | 1 | Abertura e Palestra Magna | 2026-11-10 09:00 | 2 - Júlia Nunes (Universidade Regional) |
+| 1 | Semana de Tecnologia UFCA | 2 | Bruno Alves | 2 | Minicurso de SQL | 2026-11-11 14:00 | 1 - Marcos Lima (UFCA) |
+| 1 | Semana de Tecnologia UFCA | 2 | Bruno Alves | 3 | Mesa-redonda sobre IA | 2026-11-12 09:00 | 2 - Júlia Nunes (Universidade Regional); 3 - Paulo Henrique (sem instituição) |
+
+### Primeira Forma Normal (1FN)
+---
+**Problema:** a coluna `palestrantes` guarda vários valores na mesma célula e mistura id, nome e instituição. Isso viola a 1FN.
+
+### Correção:
+
+**Programação**
+
+| id_evento | numero_atividade | id_palestrante | titulo_evento | id_organizador | nome_organizador | titulo_atividade | data_hora_inicio | nome_palestrante | instituicao |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | 2 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Abertura e Palestra Magna | 2026-11-10 09:00 | Júlia Nunes | Universidade Regional |
+| 1 | 2 | 1 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Minicurso de SQL | 2026-11-11 14:00 | Marcos Lima | UFCA |
+| 1 | 3 | 2 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Mesa-redonda sobre IA | 2026-11-12 09:00 | Júlia Nunes | Universidade Regional |
+| 1 | 3 | 3 | Semana de Tecnologia UFCA | 2 | Bruno Alves | Mesa-redonda sobre IA | 2026-11-12 09:00 | Paulo Henrique | NULL |
+
+
+### Segunda Forma Normal (2FN)
+---
+**Problema:** o título do evento e o nome do organizador se repetem em todas as linhas, o que gera redundância.
+
+### Correção:
+
+**EVENTO** (PK: `id_evento`)
+
+| id_evento | titulo_evento | id_organizador | nome_organizador |
+| --- | --- | --- | --- |
+| 1 | Semana de Tecnologia UFCA | 2 | Bruno Alves |
+
+**ATIVIDADE** (PK: `id_evento`, `numero_atividade`)
+
+| id_evento | numero_atividade | titulo_atividade | data_hora_inicio |
+| --- | --- | --- | --- |
+| 1 | 1 | Abertura e Palestra Magna | 2026-11-10 09:00 |
+| 1 | 2 | Minicurso de SQL | 2026-11-11 14:00 |
+| 1 | 3 | Mesa-redonda sobre IA | 2026-11-12 09:00 |
+
+**PALESTRANTE** (PK: `id_palestrante`)
+
+| id_palestrante | nome_palestrante | instituicao |
+| --- | --- | --- |
+| 1 | Marcos Lima | UFCA |
+| 2 | Júlia Nunes | Universidade Regional |
+| 3 | Paulo Henrique | NULL |
+
+**MINISTRA** (PK: `id_palestrante`, `id_evento`, `numero_atividade`)
+
+| id_palestrante | id_evento | numero_atividade |
+| --- | --- | --- |
+| 2 | 1 | 1 |
+| 1 | 1 | 2 |
+| 2 | 1 | 3 |
+| 3 | 1 | 3 |
+
+
+### Terceira Forma Normal (3FN)
+---
+**Problema:** Dependencência Funcional Transitiva entre `id_evento → id_organizador → nome_organizador`
+
+### Correção:
+
+**EVENTO**
+
+| id_evento | titulo_evento | id_organizador |
+| --- | --- | --- |
+| 1 | Semana de Tecnologia UFCA | 2 |
+
+**USUARIO**
+
+| id_usuario | nome |
+| --- | --- |
+| 2 | Bruno Alves |
