@@ -502,7 +502,16 @@ Entidade **independente de Usuário**, pois palestrante não precisa de login.
 | id_evento | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
 | numero_atividade | INT | NOT NULL, FK composta -> Atividade(id_evento, numero_atividade) | |
 
+### Ministra
+
+| Coluna | Tipo | Restrições | Observações |
+| --- | --- | --- | --- |
+| id_palestrante | INT | PK, FK -> Palestrante(id_palestrante) | Identifica o palestrante vinculado à atividade. |
+| id_evento | INT | PK, FK composta -> Atividade(id_evento, numero_atividade) | Identifica o evento ao qual a atividade pertence. |
+| numero_atividade | INT | PK, FK composta -> Atividade(id_evento, numero_atividade) | Identifica a atividade ministrada. |
+
 ### Notificacao_usuario
+
 | Coluna | Tipo | Restrições | Observações |
 | --- | --- | --- | --- |
 | id_usuario | INT | PK, FK composta -> Usuario(id_usuario) | chave estrangeira de Usuario |
